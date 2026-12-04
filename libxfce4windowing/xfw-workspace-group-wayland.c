@@ -153,6 +153,7 @@ xfw_workspace_group_wayland_set_property(GObject *obj, guint prop_id, const GVal
             group->priv->workspace_manager = g_value_get_object(value);
             break;
 
+        case WORKSPACE_GROUP_PROP_CAPABILITIES:
         case WORKSPACE_GROUP_PROP_WORKSPACES:
         case WORKSPACE_GROUP_PROP_ACTIVE_WORKSPACE:
         case WORKSPACE_GROUP_PROP_MONITORS:
@@ -179,6 +180,10 @@ xfw_workspace_group_wayland_get_property(GObject *obj, guint prop_id, GValue *va
 
         case WORKSPACE_GROUP_PROP_WORKSPACE_MANAGER:
             g_value_set_object(value, group->priv->workspace_manager);
+            break;
+
+        case WORKSPACE_GROUP_PROP_CAPABILITIES:
+            g_value_set_flags(value, group->priv->capabilities);
             break;
 
         case WORKSPACE_GROUP_PROP_WORKSPACES:
