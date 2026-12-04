@@ -28,7 +28,7 @@
 #include "xfw-util.h"
 #include "xfw-workspace-group-private.h"
 #include "xfw-workspace-group-wayland.h"
-#include "xfw-workspace-manager.h"
+#include "xfw-workspace-manager-wayland.h"
 #include "xfw-workspace-wayland.h"
 #include "xfw-workspace.h"
 
@@ -267,7 +267,16 @@ static gboolean
 xfw_workspace_group_wayland_create_workspace(XfwWorkspaceGroup *group, const gchar *name, GError **error) {
     XfwWorkspaceGroupWayland *wgroup = XFW_WORKSPACE_GROUP_WAYLAND(group);
     if ((wgroup->priv->capabilities & XFW_WORKSPACE_GROUP_CAPABILITIES_CREATE_WORKSPACE) != 0) {
-        ext_workspace_group_handle_v1_create_workspace(wgroup->priv->handle, name);
+        gchar *generated_name;
+        if (name == NULL) {
+            gint nworkspaces = g_list_length(xfw_workspace_manager_list_workspaces(wgroup->priv->workspace_manager));
+            generated_name = g_strdup_printf(_("Workspace %d"), nworkspaces + 1);
+        } else {
+            generated_name = NULL;
+        }
+        ext_workspace_group_handle_v1_create_workspace(wgroup->priv->handle, generated_name != NULL ? generated_name : name);
+        _xfw_workspace_manager_wayland_commit(XFW_WORKSPACE_MANAGER_WAYLAND(wgroup->priv->workspace_manager));
+        g_free(generated_name);
         return TRUE;
     } else {
         if (error) {
