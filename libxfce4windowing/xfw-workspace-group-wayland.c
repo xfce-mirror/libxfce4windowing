@@ -28,7 +28,7 @@
 #include "xfw-util.h"
 #include "xfw-workspace-group-private.h"
 #include "xfw-workspace-group-wayland.h"
-#include "xfw-workspace-manager.h"
+#include "xfw-workspace-manager-wayland.h"
 #include "xfw-workspace-wayland.h"
 #include "xfw-workspace.h"
 
@@ -275,6 +275,7 @@ xfw_workspace_group_wayland_create_workspace(XfwWorkspaceGroup *group, const gch
             generated_name = NULL;
         }
         ext_workspace_group_handle_v1_create_workspace(wgroup->priv->handle, generated_name != NULL ? generated_name : name);
+        _xfw_workspace_manager_wayland_commit(XFW_WORKSPACE_MANAGER_WAYLAND(wgroup->priv->workspace_manager));
         g_free(generated_name);
         return TRUE;
     } else {

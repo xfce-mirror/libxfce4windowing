@@ -253,3 +253,8 @@ _xfw_workspace_manager_wayland_workspace_for_handle(XfwWorkspaceManagerWayland *
     }
     return NULL;
 }
+
+void
+_xfw_workspace_manager_wayland_commit(XfwWorkspaceManagerWayland *manager) {
+    ext_workspace_manager_v1_commit(manager->priv->handle);
+}
