@@ -210,6 +210,19 @@ xfw_workspace_group_default_init(XfwWorkspaceGroupIface *iface) {
                                                             G_PARAM_READWRITE | G_PARAM_CONSTRUCT_ONLY | G_PARAM_STATIC_STRINGS));
 
     /**
+     * XfwWorkspaceGroup:capabilities:
+     *
+     * The #XfwWorkspaceGroupCapabilities bitfield for this workspace group.
+     **/
+    g_object_interface_install_property(iface,
+                                        g_param_spec_flags("capabilities",
+                                                           "capabilities",
+                                                           "capabilities",
+                                                           XFW_TYPE_WORKSPACE_GROUP_CAPABILITIES,
+                                                           XFW_WORKSPACE_GROUP_CAPABILITIES_NONE,
+                                                           G_PARAM_READWRITE | G_PARAM_CONSTRUCT | G_PARAM_STATIC_STRINGS));
+
+    /**
      * XfwWorkspaceGroup:workspaces: (type GList(XfwWorkspace))
      *
      * The list of #XfwWorkspace in this #XfwWorkspaceGroup.
@@ -425,6 +438,7 @@ void
 _xfw_workspace_group_install_properties(GObjectClass *gklass) {
     g_object_class_override_property(gklass, WORKSPACE_GROUP_PROP_SCREEN, "screen");
     g_object_class_override_property(gklass, WORKSPACE_GROUP_PROP_WORKSPACE_MANAGER, "workspace-manager");
+    g_object_class_override_property(gklass, WORKSPACE_GROUP_PROP_CAPABILITIES, "capabilities");
     g_object_class_override_property(gklass, WORKSPACE_GROUP_PROP_WORKSPACES, "workspaces");
     g_object_class_override_property(gklass, WORKSPACE_GROUP_PROP_ACTIVE_WORKSPACE, "active-workspace");
     g_object_class_override_property(gklass, WORKSPACE_GROUP_PROP_MONITORS, "monitors");

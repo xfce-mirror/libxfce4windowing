@@ -136,6 +136,7 @@ xfw_workspace_group_dummy_set_property(GObject *obj, guint prop_id, const GValue
             group->priv->workspace_manager = g_value_get_object(value);
             break;
 
+        case WORKSPACE_GROUP_PROP_CAPABILITIES:
         case WORKSPACE_GROUP_PROP_WORKSPACES:
         case WORKSPACE_GROUP_PROP_ACTIVE_WORKSPACE:
         case WORKSPACE_GROUP_PROP_MONITORS:
@@ -170,6 +171,10 @@ xfw_workspace_group_dummy_get_property(GObject *obj, guint prop_id, GValue *valu
 
         case WORKSPACE_GROUP_PROP_WORKSPACE_MANAGER:
             g_value_set_object(value, group->priv->workspace_manager);
+            break;
+
+        case WORKSPACE_GROUP_PROP_CAPABILITIES:
+            g_value_set_flags(value, xfw_workspace_group_dummy_get_capabilities(XFW_WORKSPACE_GROUP(group)));
             break;
 
         case WORKSPACE_GROUP_PROP_WORKSPACES:
