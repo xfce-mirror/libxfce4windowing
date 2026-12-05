@@ -846,6 +846,7 @@ xfw_window_commit_changes(XfwWindowWayland *window) {
         g_clear_list(&window->priv->icon_sizes, g_free);
         window->priv->icon_sizes = g_steal_pointer(&pending->new_icon_sizes);
 
+        _xfw_window_invalidate_icon(XFW_WINDOW(window));
         g_clear_object(&window->priv->icon);
         if (window->priv->icon_name) {
             window->priv->icon = g_themed_icon_new_with_default_fallbacks(window->priv->icon_name);
