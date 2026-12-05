@@ -612,6 +612,7 @@ remove_workspace(GtkWidget *mi, XfwWorkspace *workspace) {
         xfw_workspace_remove(workspace, NULL);
     }
 
+    gtk_widget_destroy(dialog);
     g_free(current_workspace_name);
     g_free(workspace_name);
     g_free(primary);
