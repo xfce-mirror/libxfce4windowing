@@ -4,16 +4,16 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 # 
 # Translators:
-# Kiril Kirilov <cybercop_montana@abv.bg>, 2025
+# Kiril Kirilov <cybercop_montana@abv.bg>, 2026
 # 
 #, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: libxfce4windowing.main\n"
 "Report-Msgid-Bugs-To: https://gitlab.xfce.org/\n"
-"POT-Creation-Date: 2025-07-19 12:45+0200\n"
+"POT-Creation-Date: 2026-12-06 00:46+0100\n"
 "PO-Revision-Date: 2022-12-22 11:42+0000\n"
-"Last-Translator: Kiril Kirilov <cybercop_montana@abv.bg>, 2025\n"
+"Last-Translator: Kiril Kirilov <cybercop_montana@abv.bg>, 2026\n"
 "Language-Team: Bulgarian (https://app.transifex.com/xfce/teams/16840/bg/)\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -21,84 +21,151 @@ msgstr ""
 "Language: bg\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: libxfce4windowing/xfw-wnck-icon.c:248
+#: libxfce4windowing/xfw-wnck-icon.c:211
 msgid "The provided window does not have a _NET_WM_ICON or WMHints icon"
 msgstr "Предоставеният прозорец няма _NET_WM_ICON или WMHints икона"
 
-#: libxfce4windowing/xfw-wnck-icon.c:621
+#: libxfce4windowing/xfw-wnck-icon.c:500
 msgid "Failed to find or load an icon for the window"
 msgstr "Не може да бъде намерена или заредена икона за прозореца"
 
-#: libxfce4windowing/xfw-workspace-dummy.c:146
+#: libxfce4windowing/xfw-workspace-dummy.c:147
 msgid "Workspace 0"
 msgstr "Работно място 0"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:219
-msgid "_Move"
-msgstr "_Преместване"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:224
-msgid "_Resize"
-msgstr "Прео_размеряване"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:232
-msgid "Always on _Top"
-msgstr "Винаги _отгоре"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:237
-msgid "_Always on Visible Workspace"
-msgstr "Винаги на _видимото работно място"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:242
-msgid "_Only on This Workspace"
-msgstr "Винаги на _това работно място"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:247
-msgid "Move to Workspace _Left"
-msgstr "Преместване на работното място в_ляво"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:256
-msgid "Move to Workspace R_ight"
-msgstr "Преместване на работното място в_дясно"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:265
-msgid "Move to Workspace _Up"
-msgstr "Преместване на работното място от_горе"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:274
-msgid "Move to Workspace _Down"
-msgstr "Преместване на работното място от_долу"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:283
-msgid "Move to Another _Workspace"
-msgstr "Преместване на друго работно място"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:292
-msgid "_Close"
-msgstr "_Затваряне"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:465
-#, c-format
-msgid "Workspace _%d"
-msgstr "Работно място _%d"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:466
+#: libxfce4windowing/xfw-workspace-group-wayland.c:273
+#: libxfce4windowingui/xfw-window-action-menu.c:449
 #, c-format
 msgid "Workspace %d"
 msgstr "Работно място %d"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:523
+#: libxfce4windowingui/xfw-window-action-menu.c:207
+msgid "_Move"
+msgstr "_Преместване"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:212
+msgid "_Resize"
+msgstr "Прео_размеряване"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:220
+msgid "Always on _Top"
+msgstr "Винаги _отгоре"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:225
+msgid "_Always on Visible Workspace"
+msgstr "Винаги на _видимото работно място"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:230
+msgid "_Only on This Workspace"
+msgstr "Винаги на _това работно място"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:235
+msgid "Move to Workspace _Left"
+msgstr "Преместване на работното място в_ляво"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:244
+msgid "Move to Workspace R_ight"
+msgstr "Преместване на работното място в_дясно"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:253
+msgid "Move to Workspace _Up"
+msgstr "Преместване на работното място от_горе"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:262
+msgid "Move to Workspace _Down"
+msgstr "Преместване на работното място от_долу"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:271
+msgid "Move to Another _Workspace"
+msgstr "Преместване на друго работно място"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:280
+msgid "_Close"
+msgstr "_Затваряне"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:448
+#, c-format
+msgid "Workspace _%d"
+msgstr "Работно място _%d"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:505
 msgid "Mi_nimize"
 msgstr "Ми_нимизиране"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:523
+#: libxfce4windowingui/xfw-window-action-menu.c:505
 msgid "Unmi_nimize"
 msgstr "Деми_нимизиране"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:528
+#: libxfce4windowingui/xfw-window-action-menu.c:510
 msgid "Ma_ximize"
 msgstr "Ма_ксимизиране"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:528
+#: libxfce4windowingui/xfw-window-action-menu.c:510
 msgid "Unma_ximize"
 msgstr "Дема_ксимизиране"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:446
+#, c-format
+msgid "Group %u, Workspace %u"
+msgstr "Група %u, Работно място %u"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:448
+#, c-format
+msgid "Workspace %u"
+msgstr "Работно място %u"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:567
+#: libxfce4windowingui/xfw-window-list-menu.c:570
+#, c-format
+msgid "Do you really want to remove workspace %d?"
+msgstr "Наистина ли искате да премахнете работно място %d?"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:568
+#, c-format
+msgid "You are currently on workspace %d."
+msgstr "В момента, вие сте на работно място %d."
+
+#: libxfce4windowingui/xfw-window-list-menu.c:576
+#: libxfce4windowingui/xfw-window-list-menu.c:579
+#, c-format
+msgid "Do you really want to remove workspace '%s'?"
+msgstr "Наистина ли искате да премахнете работно място \"%s\"?"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:577
+#, c-format
+msgid "You are currently on workspace '%s'."
+msgstr "В момента, вие сте на работно място \"%s\"."
+
+#: libxfce4windowingui/xfw-window-list-menu.c:585
+msgid "Remove Workspace"
+msgstr "Премахване на Работно място"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:588
+msgid "_Remove"
+msgstr "_Премахване"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:590
+msgid "_Cancel"
+msgstr "_Отказ"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:655
+msgid "(Unnamed window)"
+msgstr "(Прозорец без име)"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:820
+msgid "Urgent Windows"
+msgstr "Спешни прозорци"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:847
+msgid "_Add Workspace"
+msgstr "_Добавяне на Работно място"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:867
+#, c-format
+msgid "_Remove Workspace %d"
+msgstr "_Премахване на Работно място %d"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:869
+#, c-format
+msgid "_Remove Workspace \"%s\""
+msgstr "_Премахване на Работно място \"%s\""
