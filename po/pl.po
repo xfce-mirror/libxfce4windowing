@@ -4,16 +4,16 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 # 
 # Translators:
-# Marek Adamski, 2025
+# Marek Adamski, 2026
 # 
 #, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: libxfce4windowing.main\n"
 "Report-Msgid-Bugs-To: https://gitlab.xfce.org/\n"
-"POT-Creation-Date: 2025-07-19 12:45+0200\n"
+"POT-Creation-Date: 2026-12-06 00:46+0100\n"
 "PO-Revision-Date: 2022-12-22 11:42+0000\n"
-"Last-Translator: Marek Adamski, 2025\n"
+"Last-Translator: Marek Adamski, 2026\n"
 "Language-Team: Polish (https://app.transifex.com/xfce/teams/16840/pl/)\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -21,84 +21,151 @@ msgstr ""
 "Language: pl\n"
 "Plural-Forms: nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
 
-#: libxfce4windowing/xfw-wnck-icon.c:248
+#: libxfce4windowing/xfw-wnck-icon.c:211
 msgid "The provided window does not have a _NET_WM_ICON or WMHints icon"
 msgstr "Podane okno nie ma ikony _NET_WM_ICON lub WMHints"
 
-#: libxfce4windowing/xfw-wnck-icon.c:621
+#: libxfce4windowing/xfw-wnck-icon.c:500
 msgid "Failed to find or load an icon for the window"
 msgstr "Nie udało się znaleźć lub załadować ikony okna"
 
-#: libxfce4windowing/xfw-workspace-dummy.c:146
+#: libxfce4windowing/xfw-workspace-dummy.c:147
 msgid "Workspace 0"
 msgstr "Obszar roboczy 0"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:219
-msgid "_Move"
-msgstr "_Przemieść"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:224
-msgid "_Resize"
-msgstr "Zmień _rozmiar"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:232
-msgid "Always on _Top"
-msgstr "Utrzymuj na _wierzchu"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:237
-msgid "_Always on Visible Workspace"
-msgstr "Wyświetlaj na wszystkich _obszarach roboczych"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:242
-msgid "_Only on This Workspace"
-msgstr "_Tylko na tym obszarze roboczym"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:247
-msgid "Move to Workspace _Left"
-msgstr "Przemieść na obszar roboczy w _lewo"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:256
-msgid "Move to Workspace R_ight"
-msgstr "Przemieść na obszar roboczy w _prawo"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:265
-msgid "Move to Workspace _Up"
-msgstr "Przemieść na obszar roboczy w _górę"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:274
-msgid "Move to Workspace _Down"
-msgstr "Przemieść na obszar roboczy w _dół"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:283
-msgid "Move to Another _Workspace"
-msgstr "Przemieść na inny obszar _roboczy"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:292
-msgid "_Close"
-msgstr "_Zamknij"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:465
-#, c-format
-msgid "Workspace _%d"
-msgstr "Obszar roboczy _%d"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:466
+#: libxfce4windowing/xfw-workspace-group-wayland.c:273
+#: libxfce4windowingui/xfw-window-action-menu.c:449
 #, c-format
 msgid "Workspace %d"
 msgstr "Obszar roboczy %d"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:523
+#: libxfce4windowingui/xfw-window-action-menu.c:207
+msgid "_Move"
+msgstr "_Przemieść"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:212
+msgid "_Resize"
+msgstr "Zmień _rozmiar"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:220
+msgid "Always on _Top"
+msgstr "Utrzymuj na _wierzchu"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:225
+msgid "_Always on Visible Workspace"
+msgstr "Wyświetlaj na wszystkich _obszarach roboczych"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:230
+msgid "_Only on This Workspace"
+msgstr "_Tylko na tym obszarze roboczym"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:235
+msgid "Move to Workspace _Left"
+msgstr "Przemieść na obszar roboczy w _lewo"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:244
+msgid "Move to Workspace R_ight"
+msgstr "Przemieść na obszar roboczy w _prawo"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:253
+msgid "Move to Workspace _Up"
+msgstr "Przemieść na obszar roboczy w _górę"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:262
+msgid "Move to Workspace _Down"
+msgstr "Przemieść na obszar roboczy w _dół"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:271
+msgid "Move to Another _Workspace"
+msgstr "Przemieść na inny obszar _roboczy"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:280
+msgid "_Close"
+msgstr "_Zamknij"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:448
+#, c-format
+msgid "Workspace _%d"
+msgstr "Obszar roboczy _%d"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:505
 msgid "Mi_nimize"
 msgstr "Zmi_nimalizuj"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:523
+#: libxfce4windowingui/xfw-window-action-menu.c:505
 msgid "Unmi_nimize"
 msgstr "_Cofnij minimalizację"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:528
+#: libxfce4windowingui/xfw-window-action-menu.c:510
 msgid "Ma_ximize"
 msgstr "Zma_ksymalizuj"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:528
+#: libxfce4windowingui/xfw-window-action-menu.c:510
 msgid "Unma_ximize"
 msgstr "Co_fnij maksymalizację"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:446
+#, c-format
+msgid "Group %u, Workspace %u"
+msgstr "Grupa %u, obszar roboczy %u"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:448
+#, c-format
+msgid "Workspace %u"
+msgstr "Obszar roboczy %u"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:567
+#: libxfce4windowingui/xfw-window-list-menu.c:570
+#, c-format
+msgid "Do you really want to remove workspace %d?"
+msgstr "Czy na pewno chcesz usunąć obszar roboczy %d?"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:568
+#, c-format
+msgid "You are currently on workspace %d."
+msgstr "Obecnie jesteś w obszarze roboczym %d."
+
+#: libxfce4windowingui/xfw-window-list-menu.c:576
+#: libxfce4windowingui/xfw-window-list-menu.c:579
+#, c-format
+msgid "Do you really want to remove workspace '%s'?"
+msgstr "Czy na pewno chcesz usunąć obszar roboczy „%s”?"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:577
+#, c-format
+msgid "You are currently on workspace '%s'."
+msgstr "Obecnie jesteś w obszarze roboczym „%s”."
+
+#: libxfce4windowingui/xfw-window-list-menu.c:585
+msgid "Remove Workspace"
+msgstr "Usuń obszar roboczy"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:588
+msgid "_Remove"
+msgstr "_Usuń"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:590
+msgid "_Cancel"
+msgstr "_Anuluj"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:655
+msgid "(Unnamed window)"
+msgstr "(Okno bez nazwy)"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:820
+msgid "Urgent Windows"
+msgstr "Pilne okna"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:847
+msgid "_Add Workspace"
+msgstr "_Dodaj obszar roboczy"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:867
+#, c-format
+msgid "_Remove Workspace %d"
+msgstr "_Usuń obszar roboczy %d"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:869
+#, c-format
+msgid "_Remove Workspace \"%s\""
+msgstr "_Usuń obszar roboczy „%s”"
