@@ -862,8 +862,8 @@ xfw_window_commit_changes(XfwWindowWayland *window) {
 
     if (pending->new_app_id != NULL) {
         pending->new_app_id = NULL;
-        g_object_notify(G_OBJECT(window), "application");
         pending->icon_changed = TRUE;
+        g_object_notify(G_OBJECT(window), "application");
         g_object_notify(G_OBJECT(window), "class-ids");
         g_signal_emit_by_name(window, "class-changed");
     }
