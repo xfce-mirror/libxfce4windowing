@@ -107,7 +107,7 @@ msgstr "取消最大化(_X)"
 #: libxfce4windowingui/xfw-window-list-menu.c:446
 #, c-format
 msgid "Group %u, Workspace %u"
-msgstr ""
+msgstr "组 %u, 工作区%u"
 
 #: libxfce4windowingui/xfw-window-list-menu.c:448
 #, c-format
@@ -118,7 +118,7 @@ msgstr "工作区 %u"
 #: libxfce4windowingui/xfw-window-list-menu.c:570
 #, c-format
 msgid "Do you really want to remove workspace %d?"
-msgstr ""
+msgstr "您真的想移除工作区%d吗?"
 
 #: libxfce4windowingui/xfw-window-list-menu.c:568
 #, c-format
@@ -129,7 +129,7 @@ msgstr "您当前位于工作区%d。"
 #: libxfce4windowingui/xfw-window-list-menu.c:579
 #, c-format
 msgid "Do you really want to remove workspace '%s'?"
-msgstr ""
+msgstr "您真的想移除工作区 '%s'?"
 
 #: libxfce4windowingui/xfw-window-list-menu.c:577
 #, c-format
@@ -138,34 +138,34 @@ msgstr "您当前位于工作区 '%s'。"
 
 #: libxfce4windowingui/xfw-window-list-menu.c:585
 msgid "Remove Workspace"
-msgstr ""
+msgstr "移除工作区"
 
 #: libxfce4windowingui/xfw-window-list-menu.c:588
 msgid "_Remove"
-msgstr ""
+msgstr "移除(_R)"
 
 #: libxfce4windowingui/xfw-window-list-menu.c:590
 msgid "_Cancel"
-msgstr ""
+msgstr "取消(_C)"
 
 #: libxfce4windowingui/xfw-window-list-menu.c:655
 msgid "(Unnamed window)"
-msgstr ""
+msgstr "(未命名窗口)"
 
 #: libxfce4windowingui/xfw-window-list-menu.c:820
 msgid "Urgent Windows"
-msgstr ""
+msgstr "紧急窗口"
 
 #: libxfce4windowingui/xfw-window-list-menu.c:847
 msgid "_Add Workspace"
-msgstr ""
+msgstr "新增工作区(_A)"
 
 #: libxfce4windowingui/xfw-window-list-menu.c:867
 #, c-format
 msgid "_Remove Workspace %d"
-msgstr ""
+msgstr "移除工作区%d(_R)"
 
 #: libxfce4windowingui/xfw-window-list-menu.c:869
 #, c-format
 msgid "_Remove Workspace \"%s\""
-msgstr ""
+msgstr "移除工作区 \"%s\"(_R)"
