@@ -841,6 +841,8 @@ xfw_window_commit_changes(XfwWindowWayland *window) {
     }
 
     if (pending->icon_changed) {
+        _xfw_window_invalidate_icon(XFW_WINDOW(window));
+
         g_clear_pointer(&window->priv->icon_name, g_free);
         window->priv->icon_name = g_steal_pointer(&pending->new_icon_name);
         g_clear_list(&window->priv->icon_sizes, g_free);
@@ -861,7 +863,7 @@ xfw_window_commit_changes(XfwWindowWayland *window) {
     if (pending->new_app_id != NULL) {
         pending->new_app_id = NULL;
         g_object_notify(G_OBJECT(window), "application");
-        g_signal_emit_by_name(window, "icon-changed");
+        pending->icon_changed = TRUE;
         g_object_notify(G_OBJECT(window), "class-ids");
         g_signal_emit_by_name(window, "class-changed");
     }
