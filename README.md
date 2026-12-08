@@ -44,6 +44,7 @@ tags](https://gitlab.xfce.org/xfce/libxfce4windowing/-/tags)
 
 From source: 
 
+    % git clone --recurse-submodules https://gitlab.xfce.org/xfce/libxfce4windowing.git
     % cd libxfce4windowing
     % meson setup build
     % meson compile -C build
