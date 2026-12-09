@@ -91,6 +91,9 @@ if enable_wayland
     wlr_protocols_pkgdatadir = wlr_protocols.get_variable(pkgconfig: 'pkgdatadir')
   else
     wlr_protocols_pkgdatadir = meson.project_source_root() / 'protocols' / 'wlr-protocols'
+    if not fs.is_dir(wlr_protocols_pkgdatadir / 'unstable')
+      error(wlr_protocols_pkgdatadir + ' seems empty, did you clone the wlr-protocols submodule?')
+    endif
   endif
 endif
 
