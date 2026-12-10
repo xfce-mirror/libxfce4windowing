@@ -5,17 +5,17 @@
 # 
 # Translators:
 # Igor Vornovskii, 2023
-# ndvio, 2023
-# Andrei Stepanov, 2026
+# Andrei Stepanov, 2023
+# Olesya Gerasimenko <gammaray@basealt.ru>, 2026
 # 
 #, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: libxfce4windowing.main\n"
 "Report-Msgid-Bugs-To: https://gitlab.xfce.org/\n"
-"POT-Creation-Date: 2025-07-19 12:45+0200\n"
+"POT-Creation-Date: 2026-12-06 00:46+0100\n"
 "PO-Revision-Date: 2022-12-22 11:42+0000\n"
-"Last-Translator: Andrei Stepanov, 2026\n"
+"Last-Translator: Olesya Gerasimenko <gammaray@basealt.ru>, 2026\n"
 "Language-Team: Russian (https://app.transifex.com/xfce/teams/16840/ru/)\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -23,84 +23,151 @@ msgstr ""
 "Language: ru\n"
 "Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);\n"
 
-#: libxfce4windowing/xfw-wnck-icon.c:248
+#: libxfce4windowing/xfw-wnck-icon.c:211
 msgid "The provided window does not have a _NET_WM_ICON or WMHints icon"
 msgstr "В предоставленном окне нет значка _NET_WM_ICON или WMHints"
 
-#: libxfce4windowing/xfw-wnck-icon.c:621
+#: libxfce4windowing/xfw-wnck-icon.c:500
 msgid "Failed to find or load an icon for the window"
 msgstr "Не удалось найти или загрузить значок для окна"
 
-#: libxfce4windowing/xfw-workspace-dummy.c:146
+#: libxfce4windowing/xfw-workspace-dummy.c:147
 msgid "Workspace 0"
-msgstr "Рабочая область 0"
+msgstr "Рабочее место 0"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:219
+#: libxfce4windowing/xfw-workspace-group-wayland.c:273
+#: libxfce4windowingui/xfw-window-action-menu.c:449
+#, c-format
+msgid "Workspace %d"
+msgstr "Рабочее место %d"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:207
 msgid "_Move"
 msgstr "Переместит_ь"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:224
+#: libxfce4windowingui/xfw-window-action-menu.c:212
 msgid "_Resize"
 msgstr "Изменить р_азмер"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:232
+#: libxfce4windowingui/xfw-window-action-menu.c:220
 msgid "Always on _Top"
 msgstr "Пов_ерх всех окон"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:237
+#: libxfce4windowingui/xfw-window-action-menu.c:225
 msgid "_Always on Visible Workspace"
 msgstr "Всегда на видимом рабо_чем месте"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:242
+#: libxfce4windowingui/xfw-window-action-menu.c:230
 msgid "_Only on This Workspace"
-msgstr "Только на этой ра_бочей области"
+msgstr "Только на этом ра_бочем месте"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:247
+#: libxfce4windowingui/xfw-window-action-menu.c:235
 msgid "Move to Workspace _Left"
-msgstr "Переместить в рабочую область вл_ево"
+msgstr "Переместить на рабочее место вл_ево"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:256
+#: libxfce4windowingui/xfw-window-action-menu.c:244
 msgid "Move to Workspace R_ight"
-msgstr "Переместить в рабочую область впр_аво"
+msgstr "Переместить на рабочее место впр_аво"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:265
+#: libxfce4windowingui/xfw-window-action-menu.c:253
 msgid "Move to Workspace _Up"
-msgstr "Переместить в рабочую область вв_ерх"
+msgstr "Переместить на рабочее место вв_ерх"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:274
+#: libxfce4windowingui/xfw-window-action-menu.c:262
 msgid "Move to Workspace _Down"
-msgstr "Переместить в рабочую область вн_из"
+msgstr "Переместить на рабочее место вн_из"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:283
+#: libxfce4windowingui/xfw-window-action-menu.c:271
 msgid "Move to Another _Workspace"
-msgstr "Переместить на другую рабо_чую область"
+msgstr "Переместить на другое рабо_чее место"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:292
+#: libxfce4windowingui/xfw-window-action-menu.c:280
 msgid "_Close"
 msgstr "_Закрыть"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:465
+#: libxfce4windowingui/xfw-window-action-menu.c:448
 #, c-format
 msgid "Workspace _%d"
-msgstr "Рабочая область _%d"
+msgstr "Рабочее место _%d"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:466
-#, c-format
-msgid "Workspace %d"
-msgstr "Рабочая область %d"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:523
+#: libxfce4windowingui/xfw-window-action-menu.c:505
 msgid "Mi_nimize"
 msgstr "Сверну_ть"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:523
+#: libxfce4windowingui/xfw-window-action-menu.c:505
 msgid "Unmi_nimize"
 msgstr "Разверну_ть"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:528
+#: libxfce4windowingui/xfw-window-action-menu.c:510
 msgid "Ma_ximize"
 msgstr "Рас_пахнуть"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:528
+#: libxfce4windowingui/xfw-window-action-menu.c:510
 msgid "Unma_ximize"
 msgstr "За_пахнуть"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:446
+#, c-format
+msgid "Group %u, Workspace %u"
+msgstr "Группа %u, рабочее место %u"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:448
+#, c-format
+msgid "Workspace %u"
+msgstr "Рабочее место %u"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:567
+#: libxfce4windowingui/xfw-window-list-menu.c:570
+#, c-format
+msgid "Do you really want to remove workspace %d?"
+msgstr "Действительно удалить рабочее место %d?"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:568
+#, c-format
+msgid "You are currently on workspace %d."
+msgstr "Сейчас вы находитесь на рабочем месте %d."
+
+#: libxfce4windowingui/xfw-window-list-menu.c:576
+#: libxfce4windowingui/xfw-window-list-menu.c:579
+#, c-format
+msgid "Do you really want to remove workspace '%s'?"
+msgstr "Действительно удалить рабочее место «%s»?"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:577
+#, c-format
+msgid "You are currently on workspace '%s'."
+msgstr "Сейчас вы находитесь на рабочем месте «%s»."
+
+#: libxfce4windowingui/xfw-window-list-menu.c:585
+msgid "Remove Workspace"
+msgstr "Удалить рабочее место"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:588
+msgid "_Remove"
+msgstr "_Удалить"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:590
+msgid "_Cancel"
+msgstr "_Отмена"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:655
+msgid "(Unnamed window)"
+msgstr "(Безымянное окно)"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:820
+msgid "Urgent Windows"
+msgstr "Окна, требующие внимания"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:847
+msgid "_Add Workspace"
+msgstr "_Добавить рабочее место"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:867
+#, c-format
+msgid "_Remove Workspace %d"
+msgstr "_Удалить рабочее место %d"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:869
+#, c-format
+msgid "_Remove Workspace \"%s\""
+msgstr "_Удалить рабочее место «%s»"
