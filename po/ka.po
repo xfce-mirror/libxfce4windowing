@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: libxfce4windowing.main\n"
 "Report-Msgid-Bugs-To: https://gitlab.xfce.org/\n"
-"POT-Creation-Date: 2025-07-19 12:45+0200\n"
+"POT-Creation-Date: 2026-12-06 00:46+0100\n"
 "PO-Revision-Date: 2022-12-22 11:42+0000\n"
 "Last-Translator: Temuri Doghonadze <temuri.doghonadze@gmail.com>, 2026\n"
 "Language-Team: Georgian (https://app.transifex.com/xfce/teams/16840/ka/)\n"
@@ -21,84 +21,151 @@ msgstr ""
 "Language: ka\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
 
-#: libxfce4windowing/xfw-wnck-icon.c:248
+#: libxfce4windowing/xfw-wnck-icon.c:211
 msgid "The provided window does not have a _NET_WM_ICON or WMHints icon"
 msgstr "მოწოდებულ ფანჯარას არც _NET_WM_ICON-ის, არც WMHints-ის ხატულა აქვს"
 
-#: libxfce4windowing/xfw-wnck-icon.c:621
+#: libxfce4windowing/xfw-wnck-icon.c:500
 msgid "Failed to find or load an icon for the window"
 msgstr "ფანჯრისთვის ხატულის პოვნა ან ჩატვირთვა ჩავარდა"
 
-#: libxfce4windowing/xfw-workspace-dummy.c:146
+#: libxfce4windowing/xfw-workspace-dummy.c:147
 msgid "Workspace 0"
 msgstr "სამუშაო სივრცე 0"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:219
-msgid "_Move"
-msgstr "_გადატანა"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:224
-msgid "_Resize"
-msgstr "ზომის შეცვლა"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:232
-msgid "Always on _Top"
-msgstr "ყოველთვის ზემოთ"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:237
-msgid "_Always on Visible Workspace"
-msgstr "ყოველთვის ხილულ სამუშ_აო სივრცეზე"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:242
-msgid "_Only on This Workspace"
-msgstr "მხ_ოლოდ ამ სამუშაო სივრცეზე"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:247
-msgid "Move to Workspace _Left"
-msgstr "მარცხენა _სამუშაო სივრცეში გადატანა"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:256
-msgid "Move to Workspace R_ight"
-msgstr "მარჯვენა სამუშაო ს_ივრცეში გადატანა"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:265
-msgid "Move to Workspace _Up"
-msgstr "ზედა სამუშაო სივრცეში გადატან_ა"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:274
-msgid "Move to Workspace _Down"
-msgstr "_ქვედა სამუშაო სივრცეში გადატანა"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:283
-msgid "Move to Another _Workspace"
-msgstr "სხვა სამუშაო სივრცეზე გადატანა"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:292
-msgid "_Close"
-msgstr "და_ხურვა"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:465
-#, c-format
-msgid "Workspace _%d"
-msgstr "სამუშაო სივრცე _%d"
-
-#: libxfce4windowingui/xfw-window-action-menu.c:466
+#: libxfce4windowing/xfw-workspace-group-wayland.c:273
+#: libxfce4windowingui/xfw-window-action-menu.c:449
 #, c-format
 msgid "Workspace %d"
 msgstr "სამუშაო სივრცე %d"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:523
+#: libxfce4windowingui/xfw-window-action-menu.c:207
+msgid "_Move"
+msgstr "_გადატანა"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:212
+msgid "_Resize"
+msgstr "ზომის შეცვლა"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:220
+msgid "Always on _Top"
+msgstr "ყოველთვის ზემოთ"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:225
+msgid "_Always on Visible Workspace"
+msgstr "ყოველთვის ხილულ სამუშ_აო სივრცეზე"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:230
+msgid "_Only on This Workspace"
+msgstr "მხ_ოლოდ ამ სამუშაო სივრცეზე"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:235
+msgid "Move to Workspace _Left"
+msgstr "მარცხენა _სამუშაო სივრცეში გადატანა"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:244
+msgid "Move to Workspace R_ight"
+msgstr "მარჯვენა სამუშაო ს_ივრცეში გადატანა"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:253
+msgid "Move to Workspace _Up"
+msgstr "ზედა სამუშაო სივრცეში გადატან_ა"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:262
+msgid "Move to Workspace _Down"
+msgstr "_ქვედა სამუშაო სივრცეში გადატანა"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:271
+msgid "Move to Another _Workspace"
+msgstr "სხვა სამუშაო სივრცეზე გადატანა"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:280
+msgid "_Close"
+msgstr "და_ხურვა"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:448
+#, c-format
+msgid "Workspace _%d"
+msgstr "სამუშაო სივრცე _%d"
+
+#: libxfce4windowingui/xfw-window-action-menu.c:505
 msgid "Mi_nimize"
 msgstr "ჩაკეცვა"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:523
+#: libxfce4windowingui/xfw-window-action-menu.c:505
 msgid "Unmi_nimize"
 msgstr "_ამოკეცვა"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:528
+#: libxfce4windowingui/xfw-window-action-menu.c:510
 msgid "Ma_ximize"
 msgstr "გადიდება"
 
-#: libxfce4windowingui/xfw-window-action-menu.c:528
+#: libxfce4windowingui/xfw-window-action-menu.c:510
 msgid "Unma_ximize"
 msgstr "შემცირება"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:446
+#, c-format
+msgid "Group %u, Workspace %u"
+msgstr "ჯგუფი %u, სამუშაო სივრცე %u"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:448
+#, c-format
+msgid "Workspace %u"
+msgstr "სამუშაო სივრცე %u"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:567
+#: libxfce4windowingui/xfw-window-list-menu.c:570
+#, c-format
+msgid "Do you really want to remove workspace %d?"
+msgstr "მართლა გნებავთ, წაშალოთ სამუშაო სივრცე %d?"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:568
+#, c-format
+msgid "You are currently on workspace %d."
+msgstr "ამჟამად იმყოფებით სამუშაო სივრცეზე %d."
+
+#: libxfce4windowingui/xfw-window-list-menu.c:576
+#: libxfce4windowingui/xfw-window-list-menu.c:579
+#, c-format
+msgid "Do you really want to remove workspace '%s'?"
+msgstr "მართლა გნებავთ, წაშალოთ სამუშაო სივრცე '%s'?"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:577
+#, c-format
+msgid "You are currently on workspace '%s'."
+msgstr "ამჟამად იმყოფებით სამუშაო სივრცეზე '%s'."
+
+#: libxfce4windowingui/xfw-window-list-menu.c:585
+msgid "Remove Workspace"
+msgstr "სამუშაო სივრცის წაშლა"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:588
+msgid "_Remove"
+msgstr "_წაშლა"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:590
+msgid "_Cancel"
+msgstr "_გაუქმება"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:655
+msgid "(Unnamed window)"
+msgstr "(უსახელო ფანჯარა)"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:820
+msgid "Urgent Windows"
+msgstr "სასწრაფო ფანჯრები"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:847
+msgid "_Add Workspace"
+msgstr "სამუშ_აო სივრცის დამატება"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:867
+#, c-format
+msgid "_Remove Workspace %d"
+msgstr "სამუშაო სივ_რცის %d წაშლა"
+
+#: libxfce4windowingui/xfw-window-list-menu.c:869
+#, c-format
+msgid "_Remove Workspace \"%s\""
+msgstr "სამუშაო სივ_რცის \"%s\" წაშლა"
