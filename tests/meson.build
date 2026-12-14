@@ -16,12 +16,26 @@ test_gui_bins = [
   'xfw-monitor-offon',
 ]
 
+if enable_x11
+  test_bins += 'xfw-workarea-x11'
+endif
+
 foreach bin : test_bins + test_gui_bins
+  test_objects = []
+  test_c_args = []
+  if bin == 'xfw-workarea-x11'
+    # Reuse the private helper's object without exporting its symbols.
+    test_objects = [libxfce4windowing.extract_objects(workarea_x11_source)]
+    # g_test_init() rejects G_DISABLE_ASSERT even with g_assert_true().
+    test_c_args += '-UG_DISABLE_ASSERT'
+  endif
   e = executable(
     bin,
     sources: [
       '@0@.c'.format(bin),
     ],
+    objects: test_objects,
+    c_args: test_c_args,
     include_directories: [
       include_directories('..'),
     ],
@@ -40,13 +54,3 @@ foreach bin : test_bins + test_gui_bins
     test(bin, e)
   endif
 endforeach
-
-if enable_x11
-  workarea_test = executable('xfw-workarea-x11',
-    sources: ['test-xfw-workarea-x11.c', '../libxfce4windowing/xfw-workarea-x11.c'],
-    include_directories: include_directories('..'),
-    dependencies: gdk,
-    install: false,
-  )
-  test('xfw-workarea-x11', workarea_test)
-endif
