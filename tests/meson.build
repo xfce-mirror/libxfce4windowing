@@ -21,20 +21,16 @@ if enable_x11
 endif
 
 foreach bin : test_bins + test_gui_bins
-  test_objects = []
+  test_sources = ['@0@.c'.format(bin)]
   test_c_args = []
   if bin == 'xfw-workarea-x11'
-    # Reuse the private helper's object without exporting its symbols.
-    test_objects = [libxfce4windowing.extract_objects(workarea_x11_source)]
+    test_sources += '../libxfce4windowing/xfw-workarea-x11.c'
     # g_test_init() rejects G_DISABLE_ASSERT even with g_assert_true().
     test_c_args += '-UG_DISABLE_ASSERT'
   endif
   e = executable(
     bin,
-    sources: [
-      '@0@.c'.format(bin),
-    ],
-    objects: test_objects,
+    sources: test_sources,
     c_args: test_c_args,
     include_directories: [
       include_directories('..'),
