@@ -17,6 +17,10 @@
  * MA 02110-1301 USA
  */
 
+#include <X11/Xatom.h>
+#include <X11/Xlib.h>
+#include <X11/extensions/shape.h>
+#include <gdk/gdkx.h>
 #include <libwnck/libwnck.h>
 
 #include "libxfce4windowing-private.h"
@@ -47,7 +51,10 @@ struct _XfwWindowX11Private {
     XfwWorkspace *workspace;
     GList *monitors;
     XfwApplication *app;
+    Window highlight_window;
 };
+
+#define HIGHLIGHT_SIZE 5 /* same as xfwm4 */
 
 static void xfw_window_x11_constructed(GObject *obj);
 static void xfw_window_x11_set_property(GObject *obj, guint prop_id, const GValue *value, GParamSpec *pspec);
@@ -80,6 +87,7 @@ static gboolean xfw_window_x11_set_pinned(XfwWindow *window, gboolean is_pinned,
 static gboolean xfw_window_x11_set_shaded(XfwWindow *window, gboolean is_shaded, GError **error);
 static gboolean xfw_window_x11_set_above(XfwWindow *window, gboolean is_above, GError **error);
 static gboolean xfw_window_x11_set_below(XfwWindow *window, gboolean is_below, GError **error);
+static gboolean xfw_window_x11_set_highlighted(XfwWindow *window, gboolean is_highlighted, GError **error);
 static gboolean xfw_window_x11_is_on_workspace(XfwWindow *window, XfwWorkspace *workspace);
 static gboolean xfw_window_x11_is_in_viewport(XfwWindow *window, XfwWorkspace *workspace);
 
@@ -139,6 +147,7 @@ xfw_window_x11_class_init(XfwWindowX11Class *klass) {
     window_class->set_shaded = xfw_window_x11_set_shaded;
     window_class->set_above = xfw_window_x11_set_above;
     window_class->set_below = xfw_window_x11_set_below;
+    window_class->set_highlighted = xfw_window_x11_set_highlighted;
     window_class->is_on_workspace = xfw_window_x11_is_on_workspace;
     window_class->is_in_viewport = xfw_window_x11_is_in_viewport;
 
@@ -240,6 +249,7 @@ static void
 xfw_window_x11_finalize(GObject *obj) {
     XfwWindowX11 *window = XFW_WINDOW_X11(obj);
 
+    xfw_window_x11_set_highlighted(XFW_WINDOW(window), FALSE, NULL);
     g_signal_handlers_disconnect_by_data(window->priv->wnck_window, window);
     g_signal_handlers_disconnect_by_data(window->priv->app, window);
     g_signal_handlers_disconnect_by_data(_xfw_window_get_screen(XFW_WINDOW(window)), window);
@@ -568,6 +578,97 @@ xfw_window_x11_set_below(XfwWindow *window, gboolean is_below, GError **error) {
     }
 }
 
+static void
+remove_client_side_decorations(GdkDisplay *display, Window xid, GdkRectangle *rect) {
+    Display *dpy = gdk_x11_display_get_xdisplay(display);
+
+    gdk_x11_display_error_trap_push(display);
+    Atom actual_type;
+    int actual_format;
+    gulong nitems = 0;
+    gulong bytes_after = 0;
+    guchar *prop = NULL;
+    int ret = XGetWindowProperty(dpy, xid, XInternAtom(dpy, "_GTK_FRAME_EXTENTS", False),
+                                 0, 4, False, XA_CARDINAL,
+                                 &actual_type, &actual_format, &nitems, &bytes_after, &prop);
+    if (gdk_x11_display_error_trap_pop(display) == 0
+        && ret == Success
+        && actual_type == XA_CARDINAL
+        && actual_format == 32
+        && nitems == 4) {
+        // left, right, top, bottom
+        const long *extents = (const long *)(gpointer)prop;
+        rect->x += extents[0];
+        rect->y += extents[2];
+        rect->width -= extents[0] + extents[1];
+        rect->height -= extents[2] + extents[3];
+    }
+    g_clear_pointer(&prop, XFree);
+}
+
+static void
+destroy_highlight(XfwWindowX11Private *priv, Display *dpy) {
+    if (priv->highlight_window != None) {
+        XDestroyWindow(dpy, priv->highlight_window);
+        priv->highlight_window = None;
+    }
+}
+
+static void
+draw_highlight(XfwWindowX11Private *priv, Display *dpy, const GdkRectangle *rect) {
+    if (priv->highlight_window == None) {
+        XSetWindowAttributes attrs = {
+            .override_redirect = True,
+            .background_pixel = BlackPixel(dpy, DefaultScreen(dpy)),
+        };
+        priv->highlight_window = XCreateWindow(dpy, DefaultRootWindow(dpy),
+                                               rect->x, rect->y, rect->width, rect->height, 0,
+                                               CopyFromParent, InputOutput, CopyFromParent,
+                                               CWOverrideRedirect | CWBackPixel, &attrs);
+        // let all pointer events through, so the outline never takes the pointer away from the app that asked for it
+        XShapeCombineRectangles(dpy, priv->highlight_window, ShapeInput, 0, 0, NULL, 0, ShapeSet, Unsorted);
+    } else {
+        XMoveResizeWindow(dpy, priv->highlight_window, rect->x, rect->y, rect->width, rect->height);
+    }
+
+    // keep only a frame of HIGHLIGHT_SIZE pixels around the window
+    XRectangle outer = { 0, 0, rect->width, rect->height };
+    XRectangle inner = { HIGHLIGHT_SIZE, HIGHLIGHT_SIZE, rect->width - 2 * HIGHLIGHT_SIZE, rect->height - 2 * HIGHLIGHT_SIZE };
+    XShapeCombineRectangles(dpy, priv->highlight_window, ShapeBounding, 0, 0, &outer, 1, ShapeSet, Unsorted);
+    XShapeCombineRectangles(dpy, priv->highlight_window, ShapeBounding, 0, 0, &inner, 1, ShapeSubtract, Unsorted);
+    XMapRaised(dpy, priv->highlight_window);
+
+    // white lines on both edges of the black frame
+    GC gc = XCreateGC(dpy, priv->highlight_window, 0, NULL);
+    XSetForeground(dpy, gc, WhitePixel(dpy, DefaultScreen(dpy)));
+    XDrawRectangle(dpy, priv->highlight_window, gc, 0, 0, rect->width - 1, rect->height - 1);
+    XDrawRectangle(dpy, priv->highlight_window, gc,
+                   HIGHLIGHT_SIZE - 1, HIGHLIGHT_SIZE - 1,
+                   rect->width - 2 * (HIGHLIGHT_SIZE - 1) - 1, rect->height - 2 * (HIGHLIGHT_SIZE - 1) - 1);
+    XFreeGC(dpy, gc);
+}
+
+static gboolean
+xfw_window_x11_set_highlighted(XfwWindow *window, gboolean is_highlighted, GError **error) {
+    XfwWindowX11Private *priv = XFW_WINDOW_X11(window)->priv;
+    GdkDisplay *display = gdk_display_get_default();
+    Display *dpy = gdk_x11_display_get_xdisplay(display);
+
+    if (is_highlighted) {
+        GdkRectangle rect = priv->geometry;
+        remove_client_side_decorations(display, wnck_window_get_xid(priv->wnck_window), &rect);
+        if (rect.width > 2 * HIGHLIGHT_SIZE && rect.height > 2 * HIGHLIGHT_SIZE) {
+            draw_highlight(priv, dpy, &rect);
+        } else {
+            destroy_highlight(priv, dpy);
+        }
+    } else {
+        destroy_highlight(priv, dpy);
+    }
+
+    return TRUE;
+}
+
 static gboolean
 xfw_window_x11_is_on_workspace(XfwWindow *window, XfwWorkspace *workspace) {
     return wnck_window_is_on_workspace(XFW_WINDOW_X11(window)->priv->wnck_window,
@@ -657,6 +758,9 @@ geometry_changed(WnckWindow *wnck_window, XfwWindowX11 *window) {
     wnck_window_get_geometry(wnck_window,
                              &window->priv->geometry.x, &window->priv->geometry.y,
                              &window->priv->geometry.width, &window->priv->geometry.height);
+    if (window->priv->highlight_window != None) {
+        xfw_window_x11_set_highlighted(XFW_WINDOW(window), TRUE, NULL);
+    }
     g_signal_emit_by_name(window, "geometry-changed");
 
     for (GList *lp = window->priv->monitors; lp != NULL;) {

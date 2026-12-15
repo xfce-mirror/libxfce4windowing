@@ -29,6 +29,7 @@ dependency_versions = {
   'wlr-protocols': '>= 0',
   'wnck': '>= 43.0',
   'xrandr': '>= 1.5.2',
+  'libxext': '>= 1.3.4',
 }
 
 glib = dependency('glib-2.0', version: dependency_versions['glib'])
@@ -49,6 +50,7 @@ x11_deps += dependency('x11', version: dependency_versions['libx11'], required: 
 x11_deps += dependency('gdk-x11-3.0', version: dependency_versions['gtk'], required: get_option('x11'))
 x11_deps += dependency('libwnck-3.0', version: dependency_versions['wnck'], required: get_option('x11'))
 x11_deps += dependency('xrandr', version: dependency_versions['xrandr'], required: get_option('x11'))
+x11_deps += dependency('xext', version: dependency_versions['libxext'], required: get_option('x11'))
 
 # Feature: 'wayland'
 wayland_deps = []
