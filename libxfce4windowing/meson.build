@@ -63,6 +63,7 @@ if enable_x11
     'xfw-screen-x11.c',
     'xfw-window-x11.c',
     'xfw-wnck-icon.c',
+    'xfw-workarea-x11.c',
     'xfw-workspace-manager-x11.c',
     'xfw-workspace-x11.c',
     'xsettings-x11.c',

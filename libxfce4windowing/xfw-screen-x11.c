@@ -95,6 +95,9 @@ xfw_screen_x11_constructed(GObject *obj) {
 
     _xfw_screen_set_workspace_manager(screen, _xfw_workspace_manager_x11_new(screen, xscreen->wnck_handle));
 
+    /* Initial monitor workareas need the managed clients, including docks. */
+    wnck_screen_force_update(xscreen->wnck_screen);
+
     for (GList *l = wnck_screen_get_windows(xscreen->wnck_screen); l != NULL; l = l->next) {
         XfwWindowX11 *window = g_object_new(XFW_TYPE_WINDOW_X11,
                                             "screen", screen,
@@ -109,6 +112,8 @@ xfw_screen_x11_constructed(GObject *obj) {
     _xfw_screen_set_active_window(screen,
                                   g_hash_table_lookup(xscreen->wnck_windows,
                                                       wnck_screen_get_active_window(xscreen->wnck_screen)));
+
+    showing_desktop_changed(xscreen->wnck_screen, xscreen);
 
     g_signal_connect(xscreen->wnck_screen, "window-opened", G_CALLBACK(window_opened), xscreen);
     g_signal_connect(xscreen->wnck_screen, "window-closed", G_CALLBACK(window_closed), xscreen);
@@ -239,11 +244,7 @@ showing_desktop_changed(WnckScreen *wnck_screen, XfwScreenX11 *screen) {
 
 static void
 active_workspace_changed(WnckScreen *wnck_screen, WnckWorkspace *previous_workspace, XfwScreenX11 *screen) {
-    WnckWorkspace *cur_workspace = wnck_screen_get_active_workspace(screen->wnck_screen);
-    gint cur_workspace_num = cur_workspace != NULL
-                                 ? wnck_workspace_get_number(cur_workspace)
-                                 : 0;
-    _xfw_monitor_x11_workspace_changed(screen, cur_workspace_num);
+    _xfw_monitor_manager_x11_queue_workareas(screen->monitor_manager);
 }
 
 XfwWorkspace *

@@ -33,6 +33,9 @@
 #include "xfw-monitor.h"
 #include "xfw-screen-x11.h"
 #include "xfw-screen.h"
+#include "xfw-workarea-x11.h"
+#include "xfw-workspace.h"
+#include "xfw-x11.h"
 #include "xsettings-x11.h"
 
 struct _XfwMonitorManagerX11 {
@@ -40,7 +43,10 @@ struct _XfwMonitorManagerX11 {
     int xrandr_event_base;
     XSettingsX11 *xsettings;
     gint scale;
-    guint refresh_idle_id;
+    gboolean refresh_monitors_pending;
+    guint workarea_idle_id;
+    GArray *reservations;  // One XfwWorkareaX11Strut per visible strut client
+    GHashTable *strutless_windows;  // XIDs confirmed to have neither strut property
 };
 
 struct _XfwMonitorX11 {
@@ -164,52 +170,154 @@ get_cardinal_prop(GdkDisplay *display, Window xroot, const char *prop_name, gint
     }
 }
 
-static void
-update_monitor_workarea(XfwScreenX11 *screen, XfwMonitor *monitor, gint cur_workspace_num) {
-    GArray *workareas = _xfw_screen_x11_get_workareas(screen);
-    if (workareas != NULL && cur_workspace_num <= (gint)workareas->len - 1) {
-        GdkRectangle geom;
-        xfw_monitor_get_logical_geometry(monitor, &geom);
+/* Bound reads, reject truncated or wrongly typed properties, and trap clients
+ * disappearing between the libwnck snapshot and the property request. */
+static gulong *
+read_cardinals(GdkDisplay *display, Window window, const gchar *name, gulong limit, gulong *length, gboolean *absent) {
+    Atom type = None;
+    gint format;
+    gulong remaining;
+    guchar *data = NULL;
+    Display *dpy = gdk_x11_display_get_xdisplay(display);
+    gdk_x11_display_error_trap_push(display);
+    gint status = XGetWindowProperty(dpy, window, XInternAtom(dpy, name, False),
+                                     0, limit, False, XA_CARDINAL,
+                                     &type, &format, length, &remaining, &data);
+    gint error = gdk_x11_display_error_trap_pop(display);
+    *absent = error == 0 && status == Success && type == None;
+    if (error != 0 || status != Success
+        || type != XA_CARDINAL || format != 32 || remaining != 0) {
+        g_clear_pointer(&data, XFree);
+        *length = 0;
+    }
+    return (gulong *)(gpointer)data;
+}
 
-        GdkRectangle *workarea = &g_array_index(workareas, GdkRectangle, cur_workspace_num);
-        if (gdk_rectangle_intersect(&geom, workarea, &geom)) {
-            _xfw_monitor_set_workarea(monitor, &geom);
+static void
+update_struts(XfwMonitorManagerX11 *manager, gint cur_workspace_num) {
+    XfwScreenX11 *screen = manager->screen;
+    GdkScreen *gscreen = _xfw_screen_get_gdk_screen(XFW_SCREEN(screen));
+    GdkDisplay *display = gdk_screen_get_display(gscreen);
+    Screen *xscreen = gdk_x11_screen_get_xscreen(gscreen);
+    gint root_width = WidthOfScreen(xscreen), root_height = HeightOfScreen(xscreen);
+    XWindowAttributes root_attrs;
+    gdk_x11_display_error_trap_push(display);
+    Status root_status = XGetWindowAttributes(gdk_x11_display_get_xdisplay(display),
+                                              gdk_x11_window_get_xid(gdk_screen_get_root_window(gscreen)), &root_attrs);
+    if (gdk_x11_display_error_trap_pop(display) == 0 && root_status != 0) {
+        root_width = root_attrs.width;
+        root_height = root_attrs.height;
+    }
+    g_array_set_size(manager->reservations, 0);
+    for (GList *l = xfw_screen_get_windows(XFW_SCREEN(screen)); l != NULL; l = l->next) {
+        XfwWindow *window = l->data;
+        Window xid = xfw_window_x11_get_xid(window);
+        if (g_hash_table_contains(manager->strutless_windows, GSIZE_TO_POINTER(xid))) {
+            continue;
         }
-    } else {
+        XfwWorkareaX11Strut strut = { .xid = xid };
+        gulong partial_length, legacy_length = 0;
+        gboolean partial_absent, legacy_absent = FALSE;
+        gulong *partial = read_cardinals(display, xid, "_NET_WM_STRUT_PARTIAL", 12,
+                                         &partial_length, &partial_absent);
+        gulong *legacy = NULL;
+        /* A rejected or failed PARTIAL read must not broaden into a legacy strut. */
+        if (partial_absent) {
+            legacy = read_cardinals(display, xid, "_NET_WM_STRUT", 4,
+                                    &legacy_length, &legacy_absent);
+        }
+        /* Failed or malformed reads are not evidence that a property is absent. */
+        if (partial_absent && legacy_absent) {
+            g_hash_table_add(manager->strutless_windows, GSIZE_TO_POINTER(xid));
+        }
+        gboolean valid = _xfw_workarea_x11_select_strut(!partial_absent,
+                                                        partial, partial_length,
+                                                        legacy, legacy_length,
+                                                        root_width, root_height, strut.edges);
+        g_clear_pointer(&partial, XFree);
+        g_clear_pointer(&legacy, XFree);
+        if (valid) {
+            XfwWorkspace *workspace = xfw_window_get_workspace(window);
+            XfwWindowState state = xfw_window_get_state(window);
+            XWindowAttributes attrs;
+            gdk_x11_display_error_trap_push(display);
+            Status status = XGetWindowAttributes(gdk_x11_display_get_xdisplay(display), xid, &attrs);
+            gint error = gdk_x11_display_error_trap_pop(display);
+            /* Shading can unmap the client while its frame stays visible. */
+            gboolean visible = error == 0 && status != 0
+                               && (attrs.map_state == IsViewable || (state & XFW_WINDOW_STATE_SHADED));
+            if (_xfw_workarea_x11_client_applies(state & XFW_WINDOW_STATE_MINIMIZED,
+                                                 state & XFW_WINDOW_STATE_PINNED,
+                                                 workspace != NULL ? (gint)xfw_workspace_get_number(workspace) : -1,
+                                                 cur_workspace_num, visible, strut.edges)) {
+                strut.geometry = *xfw_window_get_geometry(window);
+                g_array_append_val(manager->reservations, strut);
+            }
+        }
+    }
+}
+
+static void
+update_monitor_workarea(XfwMonitorManagerX11 *manager, XfwMonitor *monitor, gint cur_workspace_num, gboolean use_struts) {
+    XfwScreenX11 *screen = manager->screen;
+    GdkRectangle geometry, logical, result;
+    xfw_monitor_get_physical_geometry(monitor, &geometry);
+    xfw_monitor_get_logical_geometry(monitor, &logical);
+
+    GArray *workareas = _xfw_screen_x11_get_workareas(screen);
+    if (workareas == NULL
+        || cur_workspace_num < 0
+        || (guint)cur_workspace_num >= workareas->len) {
         g_debug("We're on workspace %d, but only have %u workareas",
                 cur_workspace_num,
                 workareas != NULL ? workareas->len : 0);
     }
+
+    if (use_struts) {
+        const XfwWorkareaX11Strut *reservations = (const XfwWorkareaX11Strut *)(const void *)manager->reservations->data;
+        _xfw_workarea_x11_apply(&geometry, reservations, manager->reservations->len, &result);
+        _xfw_workarea_x11_to_logical(&geometry, &logical, xfw_monitor_get_scale(monitor), &result);
+    } else {
+        /* WMs with only global margins cannot supply exact local exclusions. */
+        const GdkRectangle *global_workareas =
+            workareas != NULL && workareas->len > 0
+                ? (const GdkRectangle *)(const void *)workareas->data
+                : NULL;
+        _xfw_workarea_x11_fallback(&logical,
+                                   global_workareas,
+                                   workareas != NULL ? workareas->len : 0,
+                                   cur_workspace_num, &result);
+    }
+    _xfw_monitor_set_workarea(monitor, &result);
 }
 
 static void
-update_monitor_workareas_for_workspace(XfwScreenX11 *screen, gint cur_workspace_num) {
-    for (GList *l = xfw_screen_get_monitors(XFW_SCREEN(screen)); l != NULL; l = l->next) {
-        XfwMonitor *monitor = XFW_MONITOR(l->data);
-        update_monitor_workarea(screen, monitor, cur_workspace_num);
+set_monitor_workareas(XfwMonitorManagerX11 *manager, GList *monitors, gint cur_workspace_num) {
+    const XfwWorkareaX11Strut *reservations = (const XfwWorkareaX11Strut *)(const void *)manager->reservations->data;
+    gboolean use_struts = FALSE;
+
+    /* Use direct mode screen-wide only if a reservation affects a monitor.
+     * Otherwise fall back to the WM's desktop-wide workarea. Do not mix the
+     * two sources: the global rectangle cannot identify a margin's monitor.
+     * Additional WM margins not represented by struts may be lost. */
+    if (manager->reservations->len > 0) {
+        for (GList *l = monitors; l != NULL; l = l->next) {
+            GdkRectangle geometry, result;
+            xfw_monitor_get_physical_geometry(l->data, &geometry);
+            if (_xfw_workarea_x11_apply(&geometry, reservations, manager->reservations->len, &result)) {
+                use_struts = TRUE;
+                break;
+            }
+        }
     }
-    for (GList *l = xfw_screen_get_monitors(XFW_SCREEN(screen)); l != NULL; l = l->next) {
-        XfwMonitor *monitor = XFW_MONITOR(l->data);
-        _xfw_monitor_notify_pending_changes(monitor);
+
+    for (GList *l = monitors; l != NULL; l = l->next) {
+        update_monitor_workarea(manager, l->data, cur_workspace_num, use_struts);
     }
 }
 
 static void
-update_monitor_workareas(XfwMonitorManagerX11 *manager) {
-    GdkScreen *gscreen = _xfw_screen_get_gdk_screen(XFW_SCREEN(manager->screen));
-    GdkDisplay *display = gdk_screen_get_display(gscreen);
-    Window root = gdk_x11_window_get_xid(gdk_screen_get_root_window(gscreen));
-
-    gint cur_workspace_num = 0;
-    if (!get_cardinal_prop(display, root, "_NET_CURRENT_DESKTOP", &cur_workspace_num)) {
-        g_message("Failed to fetch _NET_CURRENT_DESKTOP; assuming 0");
-    }
-
-    update_monitor_workareas_for_workspace(manager->screen, cur_workspace_num);
-}
-
-static void
-update_workareas(XfwMonitorManagerX11 *manager) {
+update_global_workareas(XfwMonitorManagerX11 *manager) {
     GdkScreen *gdkscreen = _xfw_screen_get_gdk_screen(XFW_SCREEN(manager->screen));
     GdkWindow *root = gdk_screen_get_root_window(gdkscreen);
     Window xroot = gdk_x11_window_get_xid(root);
@@ -288,12 +396,110 @@ update_workareas(XfwMonitorManagerX11 *manager) {
     _xfw_screen_x11_set_workareas(manager->screen, workareas);
 }
 
+/* Calculate a complete snapshot before the caller publishes monitor changes. */
 static void
-ensure_workareas(XfwMonitorManagerX11 *manager) {
-    if (_xfw_screen_x11_get_workareas(manager->screen) == NULL) {
-        update_workareas(manager);
-        update_monitor_workareas(manager);
+update_monitor_workareas(XfwMonitorManagerX11 *manager, GList *monitors) {
+    GdkScreen *gscreen = _xfw_screen_get_gdk_screen(XFW_SCREEN(manager->screen));
+    GdkDisplay *display = gdk_screen_get_display(gscreen);
+    Window root = gdk_x11_window_get_xid(gdk_screen_get_root_window(gscreen));
+
+    update_global_workareas(manager);
+    gint cur_workspace_num = 0;
+    if (!get_cardinal_prop(display, root, "_NET_CURRENT_DESKTOP", &cur_workspace_num)) {
+        g_message("Failed to fetch _NET_CURRENT_DESKTOP; assuming 0");
     }
+
+    update_struts(manager, cur_workspace_num);
+    set_monitor_workareas(manager, monitors, cur_workspace_num);
+}
+
+static void refresh_monitors(XfwMonitorManagerX11 *manager);
+
+static gboolean
+update_workareas_idled(gpointer data) {
+    XfwMonitorManagerX11 *manager = data;
+    gboolean refresh_layout = manager->refresh_monitors_pending;
+    manager->workarea_idle_id = 0;
+    manager->refresh_monitors_pending = FALSE;
+
+    if (refresh_layout) {
+        refresh_monitors(manager);
+    } else {
+        GList *monitors = xfw_screen_get_monitors(XFW_SCREEN(manager->screen));
+        update_monitor_workareas(manager, monitors);
+        for (GList *l = monitors; l != NULL; l = l->next) {
+            _xfw_monitor_notify_pending_changes(XFW_MONITOR(l->data));
+        }
+    }
+    return G_SOURCE_REMOVE;
+}
+
+void
+_xfw_monitor_manager_x11_queue_workareas(XfwMonitorManagerX11 *manager) {
+    if (manager != NULL && manager->workarea_idle_id == 0) {
+        /* Coalesce updates at default idle priority so layout changes can make progress. */
+        manager->workarea_idle_id = g_idle_add(update_workareas_idled, manager);
+    }
+}
+
+static void
+window_workarea_notify(GObject *window, GParamSpec *pspec, XfwMonitorManagerX11 *manager) {
+    Window xid = xfw_window_x11_get_xid(XFW_WINDOW(window));
+    if (!g_hash_table_contains(manager->strutless_windows, GSIZE_TO_POINTER(xid))) {
+        _xfw_monitor_manager_x11_queue_workareas(manager);
+    }
+}
+
+static void
+window_workarea_state_changed(XfwWindow *window, XfwWindowState changed_mask, XfwWindowState new_state, XfwMonitorManagerX11 *manager) {
+    Window xid = xfw_window_x11_get_xid(window);
+    if ((changed_mask & (XFW_WINDOW_STATE_MINIMIZED | XFW_WINDOW_STATE_PINNED | XFW_WINDOW_STATE_SHADED))
+        && !g_hash_table_contains(manager->strutless_windows, GSIZE_TO_POINTER(xid))) {
+        _xfw_monitor_manager_x11_queue_workareas(manager);
+    }
+}
+
+static void
+window_workarea_monitors_changed(GObject *window, GParamSpec *pspec, XfwMonitorManagerX11 *manager) {
+    Window xid = xfw_window_x11_get_xid(XFW_WINDOW(window));
+    const XfwWorkareaX11Strut *reservations = (const XfwWorkareaX11Strut *)(const void *)manager->reservations->data;
+    for (guint i = 0; i < manager->reservations->len; ++i) {
+        if (reservations[i].xid == xid) {
+            /* A layout change alone can change membership without moving the client. */
+            if (!gdk_rectangle_equal(&reservations[i].geometry, xfw_window_get_geometry(XFW_WINDOW(window)))) {
+                _xfw_monitor_manager_x11_queue_workareas(manager);
+            }
+            break;
+        }
+    }
+}
+
+static void
+connect_workarea_window(XfwWindow *window, XfwMonitorManagerX11 *manager) {
+    g_signal_connect(window, "state-changed", G_CALLBACK(window_workarea_state_changed), manager);
+    g_signal_connect(window, "notify::workspace", G_CALLBACK(window_workarea_notify), manager);
+    g_signal_connect(window, "notify::monitors", G_CALLBACK(window_workarea_monitors_changed), manager);
+}
+
+static void
+workarea_window_opened(XfwScreen *screen, XfwWindow *window, XfwMonitorManagerX11 *manager) {
+    g_hash_table_remove(manager->strutless_windows, GSIZE_TO_POINTER(xfw_window_x11_get_xid(window)));
+    connect_workarea_window(window, manager);
+    _xfw_monitor_manager_x11_queue_workareas(manager);
+}
+
+static void
+workarea_window_closed(XfwScreen *screen, XfwWindow *window, XfwMonitorManagerX11 *manager) {
+    g_signal_handlers_disconnect_by_data(window, manager);
+    if (!g_hash_table_remove(manager->strutless_windows, GSIZE_TO_POINTER(xfw_window_x11_get_xid(window)))) {
+        _xfw_monitor_manager_x11_queue_workareas(manager);
+    }
+}
+
+static void
+workarea_window_manager_changed(XfwScreen *screen, XfwMonitorManagerX11 *manager) {
+    g_hash_table_remove_all(manager->strutless_windows);
+    _xfw_monitor_manager_x11_queue_workareas(manager);
 }
 
 static XfwMonitor *
@@ -309,7 +515,7 @@ steal_monitor_by_connector(GList **monitors, const char *connector) {
 }
 
 static XfwMonitor *
-create_fallback_monitor(Display *dpy, XfwScreenX11 *screen, gint cur_workspace_num) {
+create_fallback_monitor(Display *dpy) {
     XfwMonitor *monitor = g_object_new(XFW_TYPE_MONITOR_X11, NULL);
 
     _xfw_monitor_set_connector(monitor, "default");
@@ -325,8 +531,6 @@ create_fallback_monitor(Display *dpy, XfwScreenX11 *screen, gint cur_workspace_n
     };
     _xfw_monitor_set_physical_geometry(monitor, &geometry);
     _xfw_monitor_set_logical_geometry(monitor, &geometry);
-
-    update_monitor_workarea(screen, monitor, cur_workspace_num);
 
     _xfw_monitor_set_make(monitor, _("Unknown"));
     _xfw_monitor_set_model(monitor, _("Unknown"));
@@ -356,12 +560,6 @@ enumerate_monitors(XfwMonitorManagerX11 *manager, GList **new_monitors, GList **
     if (resources == NULL) {
         g_message("XRRGetScreenResourcesCurrent() failed");
         return NULL;
-    }
-
-    ensure_workareas(manager);
-    gint cur_workspace_num = 0;
-    if (!get_cardinal_prop(display, root, "_NET_CURRENT_DESKTOP", &cur_workspace_num)) {
-        g_message("Failed to fetch _NET_CURRENT_DESKTOP; assuming 0");
     }
 
     int nmonitors = 0;
@@ -430,8 +628,6 @@ enumerate_monitors(XfwMonitorManagerX11 *manager, GList **new_monitors, GList **
         geometry.width /= manager->scale;
         geometry.height /= manager->scale;
         _xfw_monitor_set_logical_geometry(monitor, &geometry);
-
-        update_monitor_workarea(manager->screen, monitor, cur_workspace_num);
 
         XRRFreeCrtcInfo(crtc);
 
@@ -528,7 +724,7 @@ enumerate_monitors(XfwMonitorManagerX11 *manager, GList **new_monitors, GList **
     }
 
     if (monitors == NULL) {
-        monitors = g_list_append(monitors, create_fallback_monitor(dpy, manager->screen, cur_workspace_num));
+        monitors = g_list_append(monitors, create_fallback_monitor(dpy));
     }
 
     if (primary_monitor == NULL) {
@@ -538,6 +734,7 @@ enumerate_monitors(XfwMonitorManagerX11 *manager, GList **new_monitors, GList **
         }
     }
 
+    update_monitor_workareas(manager, monitors);
     return monitors;
 }
 
@@ -554,32 +751,78 @@ refresh_monitors(XfwMonitorManagerX11 *manager) {
 }
 
 static void
-refresh_monitors_idled(gpointer data) {
-    XfwMonitorManagerX11 *manager = data;
-    manager->refresh_idle_id = 0;
-    refresh_monitors(manager);
+queue_monitor_refresh(XfwMonitorManagerX11 *manager) {
+    manager->refresh_monitors_pending = TRUE;
+    _xfw_monitor_manager_x11_queue_workareas(manager);
 }
 
 static GdkFilterReturn
 rootwin_event_filter(GdkXEvent *gxevent, GdkEvent *event, gpointer data) {
     XfwMonitorManagerX11 *manager = data;
     XEvent *xevent = (XEvent *)gxevent;
+    GdkScreen *gscreen = _xfw_screen_get_gdk_screen(XFW_SCREEN(manager->screen));
+    Window root = gdk_x11_window_get_xid(gdk_screen_get_root_window(gscreen));
 
     if (manager->xrandr_event_base != -1
         && (xevent->type - manager->xrandr_event_base == RRScreenChangeNotify
             || xevent->type - manager->xrandr_event_base == RRNotify))
     {
-        if (manager->refresh_idle_id != 0) {
-            g_source_remove(manager->refresh_idle_id);
-        }
-        manager->refresh_idle_id = g_idle_add_once(refresh_monitors_idled, manager);
+        queue_monitor_refresh(manager);
+    } else if (xevent->type == ConfigureNotify && xevent->xconfigure.window == root) {
+        _xfw_monitor_manager_x11_queue_workareas(manager);
     } else if (xevent->type == PropertyNotify
-               && xevent->xproperty.atom == XInternAtom(xevent->xproperty.display, "_NET_WORKAREA", False))
-    {
-        update_workareas(manager);
-        update_monitor_workareas(manager);
+               && xevent->xproperty.window == root
+               && (xevent->xproperty.atom == XInternAtom(xevent->xproperty.display, "_NET_WORKAREA", False)
+                   || xevent->xproperty.atom == XInternAtom(xevent->xproperty.display, "_NET_CURRENT_DESKTOP", False)
+                   || xevent->xproperty.atom == XInternAtom(xevent->xproperty.display, "_NET_NUMBER_OF_DESKTOPS", False))) {
+        _xfw_monitor_manager_x11_queue_workareas(manager);
     }
 
+    return GDK_FILTER_CONTINUE;
+}
+
+static GdkFilterReturn
+strut_event_filter(GdkXEvent *gxevent, GdkEvent *event, gpointer data) {
+    XfwMonitorManagerX11 *manager = data;
+    XEvent *xevent = gxevent;
+    GdkScreen *gscreen = _xfw_screen_get_gdk_screen(XFW_SCREEN(manager->screen));
+    Display *dpy = gdk_x11_display_get_xdisplay(gdk_screen_get_display(gscreen));
+    if (xevent->xany.display != dpy) {
+        return GDK_FILTER_CONTINUE;
+    }
+
+    Window xid;
+    switch (xevent->type) {
+        case PropertyNotify:
+            if (xevent->xproperty.atom != XInternAtom(dpy, "_NET_WM_STRUT_PARTIAL", False)
+                && xevent->xproperty.atom != XInternAtom(dpy, "_NET_WM_STRUT", False)) {
+                return GDK_FILTER_CONTINUE;
+            }
+            xid = xevent->xproperty.window;
+            /* Invalidate on both property replacement and deletion. */
+            g_hash_table_remove(manager->strutless_windows, GSIZE_TO_POINTER(xid));
+            break;
+        case MapNotify:
+            xid = xevent->xmap.window;
+            break;
+        case UnmapNotify:
+            xid = xevent->xunmap.window;
+            break;
+        case DestroyNotify:
+            xid = xevent->xdestroywindow.window;
+            break;
+        default:
+            return GDK_FILTER_CONTINUE;
+    }
+
+    if (!g_hash_table_contains(manager->strutless_windows, GSIZE_TO_POINTER(xid))) {
+        for (GList *l = xfw_screen_get_windows(XFW_SCREEN(manager->screen)); l != NULL; l = l->next) {
+            if (xfw_window_x11_get_xid(l->data) == xid) {
+                _xfw_monitor_manager_x11_queue_workareas(manager);
+                break;
+            }
+        }
+    }
     return GDK_FILTER_CONTINUE;
 }
 
@@ -588,13 +831,8 @@ scale_factor_changed(gint scale, gpointer data) {
     XfwMonitorManagerX11 *manager = data;
     if (scale != manager->scale) {
         manager->scale = scale;
-        update_workareas(manager);
-
         if (manager->xrandr_event_base != -1) {
-            if (manager->refresh_idle_id != 0) {
-                g_source_remove(manager->refresh_idle_id);
-            }
-            manager->refresh_idle_id = g_idle_add_once(refresh_monitors_idled, manager);
+            queue_monitor_refresh(manager);
         } else {
             GList *monitors = _xfw_screen_steal_monitors(XFW_SCREEN(manager->screen));
 
@@ -612,6 +850,7 @@ scale_factor_changed(gint scale, gpointer data) {
                 _xfw_monitor_set_logical_geometry(monitor, &geom);
             }
 
+            update_monitor_workareas(manager, monitors);
             _xfw_screen_set_monitors(XFW_SCREEN(manager->screen), monitors, NULL, NULL);
         }
     }
@@ -635,6 +874,8 @@ XfwMonitorManagerX11 *
 _xfw_monitor_manager_x11_new(XfwScreenX11 *xscreen) {
     XfwMonitorManagerX11 *manager = g_new0(XfwMonitorManagerX11, 1);
     manager->screen = xscreen;
+    manager->reservations = g_array_new(FALSE, FALSE, sizeof(XfwWorkareaX11Strut));
+    manager->strutless_windows = g_hash_table_new(g_direct_hash, g_direct_equal);
     manager->scale = 1;
 
     XfwScreen *screen = XFW_SCREEN(xscreen);
@@ -685,10 +926,8 @@ _xfw_monitor_manager_x11_new(XfwScreenX11 *xscreen) {
 
         _xfw_monitor_set_is_primary(monitor, TRUE);
 
-        ensure_workareas(manager);
-        update_monitor_workarea(xscreen, monitor, 0);
-
         GList *monitors = g_list_append(NULL, monitor);
+        update_monitor_workareas(manager, monitors);
         _xfw_screen_set_monitors(screen, monitors, monitors, NULL);
     } else {
         gdk_x11_register_standard_event_type(display, manager->xrandr_event_base, RRNumberEvents);
@@ -705,18 +944,30 @@ _xfw_monitor_manager_x11_new(XfwScreenX11 *xscreen) {
     gdk_x11_display_error_trap_push(display);
     XWindowAttributes winattrs;
     XGetWindowAttributes(dpy, xrootwin, &winattrs);
-    XSelectInput(dpy, xrootwin, winattrs.your_event_mask | PropertyChangeMask);
+    XSelectInput(dpy, xrootwin, winattrs.your_event_mask | PropertyChangeMask | StructureNotifyMask);
     gdk_x11_display_error_trap_pop_ignored(display);
     gdk_window_add_filter(rootwin, rootwin_event_filter, manager);
+    gdk_window_add_filter(NULL, strut_event_filter, manager);
+    g_signal_connect(screen, "window-opened", G_CALLBACK(workarea_window_opened), manager);
+    g_signal_connect(screen, "window-closed", G_CALLBACK(workarea_window_closed), manager);
+    g_signal_connect(screen, "window-manager-changed", G_CALLBACK(workarea_window_manager_changed), manager);
+    for (GList *l = xfw_screen_get_windows(screen); l != NULL; l = l->next) {
+        connect_workarea_window(l->data, manager);
+    }
 
     return manager;
 }
 
 void
 _xfw_monitor_manager_x11_destroy(XfwMonitorManagerX11 *manager) {
-    if (manager->refresh_idle_id != 0) {
-        g_source_remove(manager->refresh_idle_id);
+    if (manager->workarea_idle_id != 0) {
+        g_source_remove(manager->workarea_idle_id);
     }
+    g_signal_handlers_disconnect_by_data(manager->screen, manager);
+    for (GList *l = xfw_screen_get_windows(XFW_SCREEN(manager->screen)); l != NULL; l = l->next) {
+        g_signal_handlers_disconnect_by_data(l->data, manager);
+    }
+    gdk_window_remove_filter(NULL, strut_event_filter, manager);
 
     if (manager->xsettings != NULL) {
         _xsettings_x11_destroy(manager->xsettings);
@@ -726,10 +977,7 @@ _xfw_monitor_manager_x11_destroy(XfwMonitorManagerX11 *manager) {
     GdkWindow *rootwin = gdk_screen_get_root_window(gscreen);
     gdk_window_remove_filter(rootwin, rootwin_event_filter, manager);
 
+    g_hash_table_destroy(manager->strutless_windows);
+    g_array_free(manager->reservations, TRUE);
     g_free(manager);
-}
-
-void
-_xfw_monitor_x11_workspace_changed(XfwScreenX11 *screen, gint new_workspace_num) {
-    update_monitor_workareas_for_workspace(screen, new_workspace_num);
 }
