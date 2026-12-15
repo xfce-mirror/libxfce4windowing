@@ -91,6 +91,7 @@ static void type_changed(WnckWindow *wnck_window, XfwWindowX11 *window);
 static void state_changed(WnckWindow *wnck_window, WnckWindowState changed_mask, WnckWindowState new_state, XfwWindowX11 *window);
 static void actions_changed(WnckWindow *wnck_window, WnckWindowActions wnck_changed_mask, WnckWindowActions wnck_new_actions, XfwWindowX11 *window);
 static void geometry_changed(WnckWindow *wnck_window, XfwWindowX11 *window);
+static void monitors_changed(XfwScreen *screen, XfwWindowX11 *window);
 static void monitor_added(XfwScreen *screen, XfwMonitor *monitor, XfwWindowX11 *window);
 static void monitor_removed(XfwScreen *screen, XfwMonitor *monitor, XfwWindowX11 *window);
 static void workspace_changed(WnckWindow *wnck_window, XfwWindowX11 *window);
@@ -202,6 +203,7 @@ xfw_window_x11_constructed(GObject *obj) {
     g_signal_connect(window->priv->wnck_window, "workspace-changed", G_CALLBACK(workspace_changed), window);
     g_signal_connect(screen, "monitor-added", G_CALLBACK(monitor_added), window);
     g_signal_connect(screen, "monitor-removed", G_CALLBACK(monitor_removed), window);
+    g_signal_connect(screen, "monitors-changed", G_CALLBACK(monitors_changed), window);
 
     G_OBJECT_CLASS(xfw_window_x11_parent_class)->constructed(obj);
 }
@@ -651,13 +653,8 @@ actions_changed(WnckWindow *wnck_window, WnckWindowActions wnck_changed_mask, Wn
 }
 
 static void
-geometry_changed(WnckWindow *wnck_window, XfwWindowX11 *window) {
+update_monitors(XfwWindowX11 *window) {
     gboolean notify = FALSE;
-
-    wnck_window_get_geometry(wnck_window,
-                             &window->priv->geometry.x, &window->priv->geometry.y,
-                             &window->priv->geometry.width, &window->priv->geometry.height);
-    g_signal_emit_by_name(window, "geometry-changed");
 
     for (GList *lp = window->priv->monitors; lp != NULL;) {
         GList *lnext = lp->next;
@@ -683,6 +680,21 @@ geometry_changed(WnckWindow *wnck_window, XfwWindowX11 *window) {
     if (notify) {
         g_object_notify(G_OBJECT(window), "monitors");
     }
+}
+
+static void
+geometry_changed(WnckWindow *wnck_window, XfwWindowX11 *window) {
+    wnck_window_get_geometry(wnck_window,
+                             &window->priv->geometry.x, &window->priv->geometry.y,
+                             &window->priv->geometry.width, &window->priv->geometry.height);
+    g_signal_emit_by_name(window, "geometry-changed");
+
+    update_monitors(window);
+}
+
+static void
+monitors_changed(XfwScreen *screen, XfwWindowX11 *window) {
+    update_monitors(window);
 }
 
 static void

@@ -17,74 +17,96 @@
 
 #include "xfw-workarea-x11.h"
 
+/* Order of the four EWMH strut depths and their associated ranges. */
+enum {
+    STRUT_LEFT,
+    STRUT_RIGHT,
+    STRUT_TOP,
+    STRUT_BOTTOM,
+    STRUT_EDGE_COUNT,
+};
+
 /* EWMH coordinates are unsigned root pixels; range ends are inclusive. */
 gboolean
 _xfw_workarea_x11_parse_strut(const gulong *values, gsize nvalues,
                               gint root_width, gint root_height,
                               GdkRectangle edges[4]) {
     if (values == NULL || (nvalues != 4 && nvalues != 12)
-        || root_width <= 0 || root_height <= 0) {
+        || root_width <= 0 || root_height <= 0)
+    {
         return FALSE;
     }
 
-    for (guint i = 0; i < 4; ++i) {
-        gint depth_limit = i < 2 ? root_width : root_height;
-        gint range_limit = i < 2 ? root_height : root_width;
+    for (guint i = 0; i < STRUT_EDGE_COUNT; ++i) {
+        gint depth_limit = i < STRUT_TOP ? root_width : root_height;
+        gint range_limit = i < STRUT_TOP ? root_height : root_width;
         gulong start = nvalues == 12 ? values[4 + 2 * i] : 0;
         gulong end = nvalues == 12 ? values[5 + 2 * i] : (gulong)range_limit - 1;
-        if (values[i] > (gulong)depth_limit
-            || (values[i] != 0 && (start > end || end >= (gulong)range_limit))) {
-            return FALSE;
-        }
-    }
 
-    for (guint i = 0; i < 4; ++i) {
-        gint start = nvalues == 12 && values[i] != 0 ? values[4 + 2 * i] : 0;
-        gint end = nvalues == 12 && values[i] != 0 ? (gint)values[5 + 2 * i]
-                                                   : (i < 2 ? root_height : root_width) - 1;
+        /* Some clients use the root dimension instead of its last pixel. */
+        if (end == (gulong)range_limit) {
+            --end;
+        }
+
+        if (values[i] == 0 || values[i] >= (gulong)depth_limit
+            || start > end || end >= (gulong)range_limit)
+        {
+            edges[i] = (GdkRectangle){ 0, 0, 0, 0 };
+            continue;
+        }
+
         gint depth = values[i];
-        if (i < 2) {
-            edges[i] = (GdkRectangle){ i == 0 ? 0 : root_width - depth, start, depth, end - start + 1 };
+        if (i < STRUT_TOP) {
+            edges[i] = (GdkRectangle){ i == STRUT_LEFT ? 0 : root_width - depth, start, depth, end - start + 1 };
         } else {
-            edges[i] = (GdkRectangle){ start, i == 2 ? 0 : root_height - depth, end - start + 1, depth };
+            edges[i] = (GdkRectangle){ start, i == STRUT_TOP ? 0 : root_height - depth, end - start + 1, depth };
         }
     }
     return TRUE;
 }
 
-void
+gboolean
 _xfw_workarea_x11_apply(const GdkRectangle *geometry,
-                        const GdkRectangle *edges, gsize nedges, GdkRectangle *workarea) {
+                        const XfwWorkareaX11Strut *struts, gsize nstruts, GdkRectangle *workarea) {
     *workarea = *geometry;
     gint left = workarea->x;
     gint top = workarea->y;
     gint right = workarea->x + workarea->width;
     gint bottom = workarea->y + workarea->height;
-    for (gsize i = 0; i < nedges; ++i) {
-        GdkRectangle intersection;
-        /* Always intersect the original monitor, never the accumulated workarea. */
-        if (gdk_rectangle_intersect(geometry, &edges[i], &intersection)) {
-            switch (i % 4) {
-                case 0:
-                    left = MAX(left, intersection.x + intersection.width);
-                    break;
-                case 1:
-                    right = MIN(right, intersection.x);
-                    break;
-                case 2:
-                    top = MAX(top, intersection.y + intersection.height);
-                    break;
-                case 3:
-                    bottom = MIN(bottom, intersection.y);
-                    break;
+    for (gsize i = 0; i < nstruts; ++i) {
+        const XfwWorkareaX11Strut *strut = &struts[i];
+        if (!gdk_rectangle_intersect(geometry, &strut->geometry, NULL)) {
+            continue;
+        }
+        for (guint edge = 0; edge < STRUT_EDGE_COUNT; ++edge) {
+            GdkRectangle intersection;
+            /* Use the original monitor for every edge, so the result is
+             * independent of client order, even for overlapping corners. */
+            if (gdk_rectangle_intersect(geometry, &strut->edges[edge], &intersection)) {
+                switch (edge) {
+                    case STRUT_LEFT:
+                        left = MAX(left, intersection.x + intersection.width);
+                        break;
+                    case STRUT_RIGHT:
+                        right = MIN(right, intersection.x);
+                        break;
+                    case STRUT_TOP:
+                        top = MAX(top, intersection.y + intersection.height);
+                        break;
+                    case STRUT_BOTTOM:
+                        bottom = MIN(bottom, intersection.y);
+                        break;
+                }
             }
         }
     }
     *workarea = (GdkRectangle){ left, top, MAX(0, right - left), MAX(0, bottom - top) };
+    return !gdk_rectangle_equal(geometry, workarea);
 }
 
 static gint
 scale_margin(gint margin, gint scale) {
+    scale = MAX(1, scale);
     return margin / scale + (margin % scale != 0);
 }
 
@@ -110,7 +132,7 @@ _xfw_workarea_x11_client_applies(gboolean minimized, gboolean pinned,
     if (minimized || !visible || !(pinned || (workspace >= 0 && workspace == current_workspace))) {
         return FALSE;
     }
-    for (guint i = 0; i < 4; ++i) {
+    for (guint i = 0; i < STRUT_EDGE_COUNT; ++i) {
         if (edges[i].width > 0 && edges[i].height > 0) {
             return TRUE;
         }

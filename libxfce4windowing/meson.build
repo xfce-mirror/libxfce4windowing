@@ -63,11 +63,11 @@ if enable_x11
     'xfw-screen-x11.c',
     'xfw-window-x11.c',
     'xfw-wnck-icon.c',
+    'xfw-workarea-x11.c',
     'xfw-workspace-manager-x11.c',
     'xfw-workspace-x11.c',
     'xsettings-x11.c',
   ]
-  windowing_sources += 'xfw-workarea-x11.c'
   windowing_public_sources += 'xfw-window-x11.c'
 else
   windowing_config_data.set('LIBXFCE4WINDOWING_HAS_X11', '/* #undef LIBXFCE4WINDOWING_HAS_X11 */')

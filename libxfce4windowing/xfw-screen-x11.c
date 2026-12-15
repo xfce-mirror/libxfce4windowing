@@ -113,6 +113,8 @@ xfw_screen_x11_constructed(GObject *obj) {
                                   g_hash_table_lookup(xscreen->wnck_windows,
                                                       wnck_screen_get_active_window(xscreen->wnck_screen)));
 
+    showing_desktop_changed(xscreen->wnck_screen, xscreen);
+
     g_signal_connect(xscreen->wnck_screen, "window-opened", G_CALLBACK(window_opened), xscreen);
     g_signal_connect(xscreen->wnck_screen, "window-closed", G_CALLBACK(window_closed), xscreen);
     g_signal_connect(xscreen->wnck_screen, "active-window-changed", G_CALLBACK(active_window_changed), xscreen);

@@ -20,12 +20,23 @@
 
 #include <gdk/gdk.h>
 
-/* Values have already been checked for CARDINAL/32 format by the X11 reader. */
+/* Client frame and reservation rectangles in physical root coordinates. */
+typedef struct {
+    gulong xid;
+    GdkRectangle geometry;
+    GdkRectangle edges[4];  // Left, right, top, bottom
+} XfwWorkareaX11Strut;
+
+/* The X11 reader checks CARDINAL/32 format. TRUE means the property is
+ * structurally valid; individual invalid edges are empty rectangles. */
 gboolean _xfw_workarea_x11_parse_strut(const gulong *values, gsize nvalues,
                                        gint root_width, gint root_height,
                                        GdkRectangle edges[4]);
-void _xfw_workarea_x11_apply(const GdkRectangle *geometry,
-                             const GdkRectangle *edges, gsize nedges, GdkRectangle *workarea);
+/* Geometry and result use physical root coordinates. Returns TRUE if
+ * the reservations change the monitor rectangle. */
+gboolean _xfw_workarea_x11_apply(const GdkRectangle *geometry,
+                                 const XfwWorkareaX11Strut *struts, gsize nstruts, GdkRectangle *workarea);
+/* Convert a physical workarea in place to global logical coordinates. */
 void _xfw_workarea_x11_to_logical(const GdkRectangle *geometry,
                                   const GdkRectangle *logical_geometry,
                                   gint scale, GdkRectangle *workarea);
