@@ -102,6 +102,7 @@ xfw_window_set_below
 xfw_window_set_button_geometry
 xfw_window_set_fullscreen
 xfw_window_set_geometry
+xfw_window_set_highlighted
 xfw_window_set_maximized
 xfw_window_set_minimized
 xfw_window_set_pinned
