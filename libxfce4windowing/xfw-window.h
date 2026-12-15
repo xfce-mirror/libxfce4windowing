@@ -180,6 +180,7 @@ gboolean xfw_window_set_pinned(XfwWindow *window, gboolean is_pinned, GError **e
 gboolean xfw_window_set_shaded(XfwWindow *window, gboolean is_shaded, GError **error);
 gboolean xfw_window_set_above(XfwWindow *window, gboolean is_above, GError **error);
 gboolean xfw_window_set_below(XfwWindow *window, gboolean is_below, GError **error);
+gboolean xfw_window_set_highlighted(XfwWindow *window, gboolean is_highlighted, GError **error);
 
 gboolean xfw_window_is_active(XfwWindow *window);
 gboolean xfw_window_is_minimized(XfwWindow *window);
