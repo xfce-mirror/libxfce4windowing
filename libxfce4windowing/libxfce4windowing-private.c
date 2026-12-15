@@ -33,6 +33,7 @@
 #endif
 
 static gboolean inited = FALSE;
+static GHashTable *wm_class_ids = NULL;
 
 void
 _libxfce4windowing_init(void) {
@@ -95,6 +96,49 @@ _xfw_wnck_object_get_gicon(GObject *wnck_object,
 }
 #endif
 
+static void
+wm_class_ids_clear(GAppInfoMonitor *monitor, gpointer data) {
+    g_clear_pointer(&wm_class_ids, g_hash_table_destroy);
+}
+
+static GDesktopAppInfo *
+find_by_startup_wm_class(const gchar *app_id) {
+    if (wm_class_ids == NULL) {
+        static gboolean monitored = FALSE;
+        GList *all = g_app_info_get_all();
+
+        if (!monitored) {
+            g_signal_connect(g_app_info_monitor_get(), "changed", G_CALLBACK(wm_class_ids_clear), NULL);
+            monitored = TRUE;
+        }
+
+        wm_class_ids = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free);
+        for (gboolean nodisplay = FALSE; nodisplay <= TRUE; nodisplay++) {
+            for (GList *l = all; l != NULL; l = l->next) {
+                if (!G_IS_DESKTOP_APP_INFO(l->data) || g_desktop_app_info_get_nodisplay(l->data) != nodisplay) {
+                    continue;
+                }
+                const gchar *wm_class = g_desktop_app_info_get_startup_wm_class(l->data);
+                const gchar *id = g_app_info_get_id(l->data);
+                if (wm_class != NULL && id != NULL) {
+                    gchar *key = g_ascii_strdown(wm_class, -1);
+                    if (g_hash_table_contains(wm_class_ids, key)) {
+                        g_free(key);
+                    } else {
+                        g_hash_table_insert(wm_class_ids, key, g_strdup(id));
+                    }
+                }
+            }
+        }
+        g_list_free_full(all, g_object_unref);
+    }
+
+    gchar *key = g_ascii_strdown(app_id, -1);
+    const gchar *id = g_hash_table_lookup(wm_class_ids, key);
+    g_free(key);
+    return id != NULL ? g_desktop_app_info_new(id) : NULL;
+}
+
 /**
  * _xfw_g_desktop_app_info_get:
  * @app_id: an application ID
@@ -108,6 +152,7 @@ _xfw_wnck_object_get_gicon(GObject *wnck_object,
 GDesktopAppInfo *
 _xfw_g_desktop_app_info_get(const gchar *app_id) {
     GDesktopAppInfo *app_info;
+    GDesktopAppInfo *hidden = NULL;
     gchar *desktop_id;
 
     desktop_id = g_strdup_printf("%s.desktop", app_id);
@@ -122,15 +167,38 @@ _xfw_g_desktop_app_info_get(const gchar *app_id) {
         }
         g_free(lower);
 
+        /* Prefer entries shown in menus: hidden ones (NoDisplay=true) are
+         * often helpers, like VS Code's "Code URL Handler" */
+        if (app_info == NULL) {
+            app_info = find_by_startup_wm_class(app_id);
+            if (app_info != NULL && g_desktop_app_info_get_nodisplay(app_info)) {
+                hidden = g_steal_pointer(&app_info);
+            }
+        }
+
         if (app_info == NULL) {
             gchar ***desktop_ids = g_desktop_app_info_search(app_id);
-            if (desktop_ids[0] != NULL) {
-                app_info = g_desktop_app_info_new(desktop_ids[0][0]);
+            for (gchar ***p = desktop_ids; *p != NULL && app_info == NULL; p++) {
+                for (gchar **id = *p; *id != NULL && app_info == NULL; id++) {
+                    app_info = g_desktop_app_info_new(*id);
+                    if (app_info != NULL && g_desktop_app_info_get_nodisplay(app_info)) {
+                        if (hidden == NULL) {
+                            hidden = g_steal_pointer(&app_info);
+                        }
+                        g_clear_object(&app_info);
+                    }
+                }
             }
             for (gchar ***p = desktop_ids; *p != NULL; p++) {
                 g_strfreev(*p);
             }
             g_free(desktop_ids);
+        }
+
+        if (app_info != NULL) {
+            g_clear_object(&hidden);
+        } else {
+            app_info = hidden;
         }
     }
 
