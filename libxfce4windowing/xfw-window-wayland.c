@@ -159,7 +159,7 @@ static const struct {
     { XFCE_FOREIGN_TOPLEVEL_HANDLE_V1_STATE_SHADED, XFW_WINDOW_STATE_SHADED },
     { XFCE_FOREIGN_TOPLEVEL_HANDLE_V1_STATE_SKIP_PAGER, XFW_WINDOW_STATE_SKIP_PAGER },
     { XFCE_FOREIGN_TOPLEVEL_HANDLE_V1_STATE_SKIP_TASKLIST, XFW_WINDOW_STATE_SKIP_TASKLIST },
-    { XFCE_FOREIGN_TOPLEVEL_HANDLE_V1_STATE_STICKY, XFW_WINDOW_STATE_PINNED },
+    { XFCE_FOREIGN_TOPLEVEL_HANDLE_V1_STATE_PINNED, XFW_WINDOW_STATE_PINNED },
     { XFCE_FOREIGN_TOPLEVEL_HANDLE_V1_STATE_ABOVE, XFW_WINDOW_STATE_ABOVE },
     { XFCE_FOREIGN_TOPLEVEL_HANDLE_V1_STATE_BELOW, XFW_WINDOW_STATE_BELOW },
     { XFCE_FOREIGN_TOPLEVEL_HANDLE_V1_STATE_DEMANDS_ATTENTION, XFW_WINDOW_STATE_URGENT },
@@ -643,9 +643,9 @@ xfw_window_wayland_set_pinned(XfwWindow *window, gboolean is_pinned, GError **er
     XfwWindowWayland *wwindow = XFW_WINDOW_WAYLAND(window);
     if (wwindow->priv->xfce_handle != NULL) {
         if (is_pinned) {
-            xfce_foreign_toplevel_handle_v1_set_sticky(wwindow->priv->xfce_handle);
+            xfce_foreign_toplevel_handle_v1_set_pinned(wwindow->priv->xfce_handle);
         } else {
-            xfce_foreign_toplevel_handle_v1_unset_sticky(wwindow->priv->xfce_handle);
+            xfce_foreign_toplevel_handle_v1_unset_pinned(wwindow->priv->xfce_handle);
         }
         return TRUE;
     } else {
