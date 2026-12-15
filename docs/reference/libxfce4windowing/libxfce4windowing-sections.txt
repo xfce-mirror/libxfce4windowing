@@ -159,6 +159,7 @@ xfw_window_set_pinned
 xfw_window_set_shaded
 xfw_window_set_above
 xfw_window_set_below
+xfw_window_set_highlighted
 xfw_window_is_active
 xfw_window_is_minimized
 xfw_window_is_maximized

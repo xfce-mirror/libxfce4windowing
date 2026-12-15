@@ -49,6 +49,7 @@ x11_deps += dependency('x11', version: dependency_versions['libx11'], required: 
 x11_deps += dependency('gdk-x11-3.0', version: dependency_versions['gtk'], required: get_option('x11'))
 x11_deps += dependency('libwnck-3.0', version: dependency_versions['wnck'], required: get_option('x11'))
 x11_deps += dependency('xrandr', version: dependency_versions['xrandr'], required: get_option('x11'))
+x11_deps += dependency('xext', required: get_option('x11'))
 
 # Feature: 'wayland'
 wayland_deps = []
