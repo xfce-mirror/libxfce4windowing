@@ -274,14 +274,14 @@ update_monitor_workarea(XfwMonitorManagerX11 *manager, XfwMonitor *monitor, gint
     }
 
     if (use_struts) {
-        const XfwWorkareaX11Strut *reservations = (const XfwWorkareaX11Strut *)manager->reservations->data;
+        const XfwWorkareaX11Strut *reservations = (const XfwWorkareaX11Strut *)(const void *)manager->reservations->data;
         _xfw_workarea_x11_apply(&geometry, reservations, manager->reservations->len, &result);
         _xfw_workarea_x11_to_logical(&geometry, &logical, xfw_monitor_get_scale(monitor), &result);
     } else {
         /* WMs with only global margins cannot supply exact local exclusions. */
         const GdkRectangle *global_workareas =
             workareas != NULL && workareas->len > 0
-                ? (const GdkRectangle *)workareas->data
+                ? (const GdkRectangle *)(const void *)workareas->data
                 : NULL;
         _xfw_workarea_x11_fallback(&logical,
                                    global_workareas,
@@ -293,7 +293,7 @@ update_monitor_workarea(XfwMonitorManagerX11 *manager, XfwMonitor *monitor, gint
 
 static void
 set_monitor_workareas(XfwMonitorManagerX11 *manager, GList *monitors, gint cur_workspace_num) {
-    const XfwWorkareaX11Strut *reservations = (const XfwWorkareaX11Strut *)manager->reservations->data;
+    const XfwWorkareaX11Strut *reservations = (const XfwWorkareaX11Strut *)(const void *)manager->reservations->data;
     gboolean use_struts = FALSE;
 
     /* Use direct mode screen-wide only if a reservation affects a monitor.
@@ -463,7 +463,7 @@ window_workarea_state_changed(XfwWindow *window, XfwWindowState changed_mask, Xf
 static void
 window_workarea_monitors_changed(GObject *window, GParamSpec *pspec, XfwMonitorManagerX11 *manager) {
     Window xid = xfw_window_x11_get_xid(XFW_WINDOW(window));
-    const XfwWorkareaX11Strut *reservations = (const XfwWorkareaX11Strut *)manager->reservations->data;
+    const XfwWorkareaX11Strut *reservations = (const XfwWorkareaX11Strut *)(const void *)manager->reservations->data;
     for (guint i = 0; i < manager->reservations->len; ++i) {
         if (reservations[i].xid == xid) {
             /* A layout change alone can change membership without moving the client. */
