@@ -454,8 +454,7 @@ static void
 window_workarea_state_changed(XfwWindow *window, XfwWindowState changed_mask, XfwWindowState new_state, XfwMonitorManagerX11 *manager) {
     Window xid = xfw_window_x11_get_xid(window);
     if ((changed_mask & (XFW_WINDOW_STATE_MINIMIZED | XFW_WINDOW_STATE_PINNED | XFW_WINDOW_STATE_SHADED))
-        && !g_hash_table_contains(manager->strutless_windows, GSIZE_TO_POINTER(xid)))
-    {
+        && !g_hash_table_contains(manager->strutless_windows, GSIZE_TO_POINTER(xid))) {
         _xfw_monitor_manager_x11_queue_workareas(manager);
     }
 }
@@ -772,10 +771,10 @@ rootwin_event_filter(GdkXEvent *gxevent, GdkEvent *event, gpointer data) {
     } else if (xevent->type == ConfigureNotify && xevent->xconfigure.window == root) {
         _xfw_monitor_manager_x11_queue_workareas(manager);
     } else if (xevent->type == PropertyNotify
-        && xevent->xproperty.window == root
-        && (xevent->xproperty.atom == XInternAtom(xevent->xproperty.display, "_NET_WORKAREA", False)
-            || xevent->xproperty.atom == XInternAtom(xevent->xproperty.display, "_NET_CURRENT_DESKTOP", False)
-            || xevent->xproperty.atom == XInternAtom(xevent->xproperty.display, "_NET_NUMBER_OF_DESKTOPS", False))) {
+               && xevent->xproperty.window == root
+               && (xevent->xproperty.atom == XInternAtom(xevent->xproperty.display, "_NET_WORKAREA", False)
+                   || xevent->xproperty.atom == XInternAtom(xevent->xproperty.display, "_NET_CURRENT_DESKTOP", False)
+                   || xevent->xproperty.atom == XInternAtom(xevent->xproperty.display, "_NET_NUMBER_OF_DESKTOPS", False))) {
         _xfw_monitor_manager_x11_queue_workareas(manager);
     }
 
@@ -796,8 +795,7 @@ strut_event_filter(GdkXEvent *gxevent, GdkEvent *event, gpointer data) {
     switch (xevent->type) {
         case PropertyNotify:
             if (xevent->xproperty.atom != XInternAtom(dpy, "_NET_WM_STRUT_PARTIAL", False)
-                && xevent->xproperty.atom != XInternAtom(dpy, "_NET_WM_STRUT", False))
-            {
+                && xevent->xproperty.atom != XInternAtom(dpy, "_NET_WM_STRUT", False)) {
                 return GDK_FILTER_CONTINUE;
             }
             xid = xevent->xproperty.window;

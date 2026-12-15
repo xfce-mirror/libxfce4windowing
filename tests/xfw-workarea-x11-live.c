@@ -1,11 +1,11 @@
 /* Exercise real X11 property events on two adjacent, unscaled monitors.
  * This is a GUI test: it creates temporary windows and reserves screen edges.
  */
-#include <gtk/gtk.h>
-#include <gdk/gdkx.h>
 #include <X11/Xatom.h>
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
+#include <gdk/gdkx.h>
+#include <gtk/gtk.h>
 
 #include "libxfce4windowing/libxfce4windowing.h"
 #include "libxfce4windowing/xfw-x11.h"
@@ -124,14 +124,11 @@ main(int argc, char **argv) {
     for (guint i = 0; i < 2; ++i) {
         xfw_monitor_get_physical_geometry(monitors[i], &geometry[i]);
         xfw_monitor_get_workarea(monitors[i], &baseline[i]);
-        if (xfw_monitor_get_scale(monitors[i]) != 1 || geometry[i].y != 0 || geometry[i].width < 640 ||
-            baseline[i].x != geometry[i].x || baseline[i].y != 0 || baseline[i].width != geometry[i].width ||
-            baseline[i].height < 480 || baseline[i].height > geometry[i].height) {
+        if (xfw_monitor_get_scale(monitors[i]) != 1 || geometry[i].y != 0 || geometry[i].width < 640 || baseline[i].x != geometry[i].x || baseline[i].y != 0 || baseline[i].width != geometry[i].width || baseline[i].height < 480 || baseline[i].height > geometry[i].height) {
             goto cleanup;
         }
     }
-    if (geometry[0].x != 0 || geometry[1].x != geometry[0].width ||
-        geometry[0].height != geometry[1].height || !gdk_rectangle_equal(&geometry[1], &baseline[1])) {
+    if (geometry[0].x != 0 || geometry[1].x != geometry[0].width || geometry[0].height != geometry[1].height || !gdk_rectangle_equal(&geometry[1], &baseline[1])) {
         goto cleanup;
     }
     /* Keep monitor objects alive even if the desktop changes during the test. */
@@ -147,8 +144,7 @@ main(int argc, char **argv) {
     fixture = create_window(display, &geometry[1]);
     XSync(display, False);
     gint64 deadline = g_get_monotonic_time() + 5 * G_TIME_SPAN_SECOND;
-    while ((!on_monitor(screen, anchor, monitors[0]) || !on_monitor(screen, fixture, monitors[1])) &&
-           g_get_monotonic_time() < deadline) {
+    while ((!on_monitor(screen, anchor, monitors[0]) || !on_monitor(screen, fixture, monitors[1])) && g_get_monotonic_time() < deadline) {
         pump_events();
     }
     if (!on_monitor(screen, anchor, monitors[0]) || !on_monitor(screen, fixture, monitors[1])) {

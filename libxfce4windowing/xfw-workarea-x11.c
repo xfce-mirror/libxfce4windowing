@@ -32,8 +32,7 @@ _xfw_workarea_x11_parse_strut(const gulong *values, gsize nvalues,
                               gint root_width, gint root_height,
                               GdkRectangle edges[4]) {
     if (values == NULL || (nvalues != 4 && nvalues != 12)
-        || root_width <= 0 || root_height <= 0)
-    {
+        || root_width <= 0 || root_height <= 0) {
         return FALSE;
     }
 
@@ -49,8 +48,7 @@ _xfw_workarea_x11_parse_strut(const gulong *values, gsize nvalues,
         }
 
         if (values[i] == 0 || values[i] >= (gulong)depth_limit
-            || start > end || end >= (gulong)range_limit)
-        {
+            || start > end || end >= (gulong)range_limit) {
             edges[i] = (GdkRectangle){ 0, 0, 0, 0 };
             continue;
         }
