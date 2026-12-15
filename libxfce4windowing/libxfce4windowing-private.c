@@ -101,6 +101,24 @@ wm_class_ids_clear(GAppInfoMonitor *monitor, gpointer data) {
     g_clear_pointer(&wm_class_ids, g_hash_table_destroy);
 }
 
+static void
+add_startup_wm_classes(GList *app_infos, gboolean nodisplay) {
+    for (GList *l = app_infos; l != NULL; l = l->next) {
+        if (G_IS_DESKTOP_APP_INFO(l->data) && g_desktop_app_info_get_nodisplay(l->data) == nodisplay) {
+            const gchar *wm_class = g_desktop_app_info_get_startup_wm_class(l->data);
+            const gchar *id = g_app_info_get_id(l->data);
+            if (wm_class != NULL && id != NULL) {
+                gchar *key = g_ascii_strdown(wm_class, -1);
+                if (g_hash_table_contains(wm_class_ids, key)) {
+                    g_free(key);
+                } else {
+                    g_hash_table_insert(wm_class_ids, key, g_strdup(id));
+                }
+            }
+        }
+    }
+}
+
 static GDesktopAppInfo *
 find_by_startup_wm_class(const gchar *app_id) {
     if (wm_class_ids == NULL) {
@@ -113,23 +131,9 @@ find_by_startup_wm_class(const gchar *app_id) {
         }
 
         wm_class_ids = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free);
-        for (gboolean nodisplay = FALSE; nodisplay <= TRUE; nodisplay++) {
-            for (GList *l = all; l != NULL; l = l->next) {
-                if (!G_IS_DESKTOP_APP_INFO(l->data) || g_desktop_app_info_get_nodisplay(l->data) != nodisplay) {
-                    continue;
-                }
-                const gchar *wm_class = g_desktop_app_info_get_startup_wm_class(l->data);
-                const gchar *id = g_app_info_get_id(l->data);
-                if (wm_class != NULL && id != NULL) {
-                    gchar *key = g_ascii_strdown(wm_class, -1);
-                    if (g_hash_table_contains(wm_class_ids, key)) {
-                        g_free(key);
-                    } else {
-                        g_hash_table_insert(wm_class_ids, key, g_strdup(id));
-                    }
-                }
-            }
-        }
+        // entries shown in menus first, so they win over hidden ones with the same StartupWMClass
+        add_startup_wm_classes(all, FALSE);
+        add_startup_wm_classes(all, TRUE);
         g_list_free_full(all, g_object_unref);
     }
 
