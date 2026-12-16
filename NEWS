@@ -1,3 +1,42 @@
+4.21.0 (2026-12-15)
+======
+- Trap X errors when creating/drawing window highlight
+- Ensure highlight is disabled on X11 when window closed
+- Add seat param to xfw_window_set_highlighted()
+- Add xfw_window_set_highlighted()
+- Make the StartupWMClass table loop readable
+- Match desktop files by StartupWMClass, preferring visible ones
+- Update xfce-wayland-protocols and fix issues
+- build: Be more explicit about use of submodule
+- XfwWindowWayland: Invalidate the cached window icon on changes
+- po: Add missing strings to translate
+- window-list-menu: Destroy dialog when done with it
+- Call commit on the workspace manager when creating a workspace
+- On workspace create, provide a default name if NULL was passed
+- Add missing XfwWorkspaceGroup:capabilities gobject property
+- cppcheck: Remove duplicated cfg entries
+- Use v2 of xfce-foreign-toplevel-management-v1
+- I18n: Update po/LINGUAS list
+- I18n: Update po/LINGUAS list
+- x11: Fix broken xfw_workspace_group_set_layout()
+- x11: Switch to WnckHandle
+- cppcheck: Fix unknownMacro
+- Remove dead code
+- gobject-linter: Fix use_g_source_once
+- gobject-linter: Fix use_clear_functions
+- gobject-linter: Fix use_g_set_str
+- gobject-linter: Fix use_explicit_default_flags
+- build: Bump requirements for Xfce 4.22
+- Update README after switchover to meson
+- Remove autotools build
+- I18n: Update po/LINGUAS list
+- XfwWindowActionMenu: Load symbolic icons matching system colors
+- Translation Updates:
+  Albanian, Asturian, Basque, Bulgarian, Catalan, Chinese (China),
+  Dutch, Estonian, French, Georgian, German, Japanese, Latin, Latvian,
+  Lithuanian, Occitan (post 1500), Polish, Portuguese, Romanian,
+  Russian, Serbian, Slovenian
+
 4.20.7 (2026-08-10)
 ======
 - Add xfw_monitor_get_edid()
