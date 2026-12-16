@@ -607,15 +607,25 @@ remove_client_side_decorations(GdkDisplay *display, Window xid, GdkRectangle *re
 }
 
 static void
-destroy_highlight(XfwWindowX11Private *priv, Display *dpy) {
+destroy_highlight(XfwWindowX11Private *priv, GdkDisplay *display) {
     if (priv->highlight_window != None) {
+        Display *dpy = gdk_x11_display_get_xdisplay(display);
+
+        gdk_x11_display_error_trap_push(display);
+
         XDestroyWindow(dpy, priv->highlight_window);
         priv->highlight_window = None;
+
+        gdk_x11_display_error_trap_pop_ignored(display);
     }
 }
 
-static void
-draw_highlight(XfwWindowX11Private *priv, Display *dpy, const GdkRectangle *rect) {
+static gboolean
+draw_highlight(XfwWindowX11Private *priv, GdkDisplay *display, const GdkRectangle *rect) {
+    Display *dpy = gdk_x11_display_get_xdisplay(display);
+
+    gdk_x11_display_error_trap_push(display);
+
     if (priv->highlight_window == None) {
         XSetWindowAttributes attrs = {
             .override_redirect = True,
@@ -646,27 +656,38 @@ draw_highlight(XfwWindowX11Private *priv, Display *dpy, const GdkRectangle *rect
                    HIGHLIGHT_SIZE - 1, HIGHLIGHT_SIZE - 1,
                    rect->width - 2 * (HIGHLIGHT_SIZE - 1) - 1, rect->height - 2 * (HIGHLIGHT_SIZE - 1) - 1);
     XFreeGC(dpy, gc);
+
+    if (gdk_x11_display_error_trap_pop(display) != 0) {
+        destroy_highlight(priv, display);
+        return FALSE;
+    } else {
+        return TRUE;
+    }
 }
 
 static gboolean
 xfw_window_x11_set_highlighted(XfwWindow *window, XfwSeat *seat, gboolean is_highlighted, GError **error) {
     XfwWindowX11Private *priv = XFW_WINDOW_X11(window)->priv;
     GdkDisplay *display = gdk_display_get_default();
-    Display *dpy = gdk_x11_display_get_xdisplay(display);
 
     if (is_highlighted) {
         GdkRectangle rect = priv->geometry;
         remove_client_side_decorations(display, wnck_window_get_xid(priv->wnck_window), &rect);
         if (rect.width > 2 * HIGHLIGHT_SIZE && rect.height > 2 * HIGHLIGHT_SIZE) {
-            draw_highlight(priv, dpy, &rect);
+            if (!draw_highlight(priv, display, &rect)) {
+                g_set_error_literal(error, XFW_ERROR, XFW_ERROR_INTERNAL, "Failed to draw window highlight");
+                return FALSE;
+            } else {
+                return TRUE;
+            }
         } else {
-            destroy_highlight(priv, dpy);
+            destroy_highlight(priv, display);
+            return TRUE;
         }
     } else {
-        destroy_highlight(priv, dpy);
+        destroy_highlight(priv, display);
+        return TRUE;
     }
-
-    return TRUE;
 }
 
 static gboolean
