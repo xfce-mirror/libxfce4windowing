@@ -178,6 +178,8 @@ static void
 window_closed(WnckScreen *wnck_screen, WnckWindow *wnck_window, XfwScreenX11 *screen) {
     XfwWindowX11 *window = g_hash_table_lookup(screen->wnck_windows, wnck_window);
     if (window != NULL) {
+        xfw_window_set_highlighted(XFW_WINDOW(window), NULL, FALSE, NULL);
+
         g_object_ref(window);
 
         g_hash_table_remove(screen->wnck_windows, wnck_window);
