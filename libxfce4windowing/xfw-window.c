@@ -882,6 +882,7 @@ xfw_window_is_in_viewport(XfwWindow *window, XfwWorkspace *workspace) {
 /**
  * xfw_window_set_highlighted:
  * @window: an #XfwWindow.
+ * @seat: (nullable): an #XfwSeat.
  * @is_highlighted: whether to highlight @window.
  * @error: (nullable): a location to store a possible error.
  *
@@ -895,13 +896,14 @@ xfw_window_is_in_viewport(XfwWindow *window, XfwWorkspace *workspace) {
  * Since: 4.21.0
  **/
 gboolean
-xfw_window_set_highlighted(XfwWindow *window, gboolean is_highlighted, GError **error) {
+xfw_window_set_highlighted(XfwWindow *window, XfwSeat *seat, gboolean is_highlighted, GError **error) {
     g_return_val_if_fail(XFW_IS_WINDOW(window), FALSE);
+    g_return_val_if_fail(seat == NULL || XFW_IS_SEAT(seat), FALSE);
 
     XfwWindowClass *klass = XFW_WINDOW_GET_CLASS(window);
     gboolean success = FALSE;
     if (klass->set_highlighted != NULL) {
-        success = (*klass->set_highlighted)(window, is_highlighted, error);
+        success = (*klass->set_highlighted)(window, seat, is_highlighted, error);
     } else {
         g_set_error_literal(error, XFW_ERROR, XFW_ERROR_UNSUPPORTED, "Window highlighting is not supported");
     }
