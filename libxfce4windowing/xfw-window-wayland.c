@@ -117,7 +117,7 @@ static gboolean xfw_window_wayland_set_pinned(XfwWindow *window, gboolean is_pin
 static gboolean xfw_window_wayland_set_shaded(XfwWindow *window, gboolean is_pinned, GError **error);
 static gboolean xfw_window_wayland_set_above(XfwWindow *window, gboolean is_above, GError **error);
 static gboolean xfw_window_wayland_set_below(XfwWindow *window, gboolean is_below, GError **error);
-static gboolean xfw_window_wayland_set_highlighted(XfwWindow *window, gboolean is_highlighted, GError **error);
+static gboolean xfw_window_wayland_set_highlighted(XfwWindow *window, XfwSeat *seat, gboolean is_highlighted, GError **error);
 static gboolean xfw_window_wayland_is_on_workspace(XfwWindow *window, XfwWorkspace *workspace);
 static gboolean xfw_window_wayland_is_in_viewport(XfwWindow *window, XfwWorkspace *workspace);
 
@@ -738,7 +738,7 @@ xfw_window_wayland_set_below(XfwWindow *window, gboolean is_below, GError **erro
 }
 
 static gboolean
-xfw_window_wayland_set_highlighted(XfwWindow *window, gboolean is_highlighted, GError **error) {
+xfw_window_wayland_set_highlighted(XfwWindow *window, XfwSeat *seat, gboolean is_highlighted, GError **error) {
     XfwWindowWayland *wwindow = XFW_WINDOW_WAYLAND(window);
     gboolean success = FALSE;
 
@@ -748,11 +748,17 @@ xfw_window_wayland_set_highlighted(XfwWindow *window, gboolean is_highlighted, G
         xfce_foreign_toplevel_handle_v1_unhighlight(wwindow->priv->xfce_handle);
         success = TRUE;
     } else {
-        GList *seats = xfw_screen_get_seats(_xfw_window_get_screen(window));
-        if (seats == NULL) {
+        if (seat == NULL) {
+            GList *seats = xfw_screen_get_seats(_xfw_window_get_screen(window));
+            if (seats != NULL) {
+                seat = XFW_SEAT(seats->data);
+            }
+        }
+
+        if (seat == NULL) {
             g_set_error_literal(error, XFW_ERROR, XFW_ERROR_INTERNAL, "Cannot highlight window as we do not have a wl_seat");
         } else {
-            xfce_foreign_toplevel_handle_v1_highlight(wwindow->priv->xfce_handle, _xfw_seat_wayland_get_wl_seat(XFW_SEAT_WAYLAND(seats->data)));
+            xfce_foreign_toplevel_handle_v1_highlight(wwindow->priv->xfce_handle, _xfw_seat_wayland_get_wl_seat(XFW_SEAT_WAYLAND(seat)));
             success = TRUE;
         }
     }
