@@ -87,7 +87,7 @@ static gboolean xfw_window_x11_set_pinned(XfwWindow *window, gboolean is_pinned,
 static gboolean xfw_window_x11_set_shaded(XfwWindow *window, gboolean is_shaded, GError **error);
 static gboolean xfw_window_x11_set_above(XfwWindow *window, gboolean is_above, GError **error);
 static gboolean xfw_window_x11_set_below(XfwWindow *window, gboolean is_below, GError **error);
-static gboolean xfw_window_x11_set_highlighted(XfwWindow *window, gboolean is_highlighted, GError **error);
+static gboolean xfw_window_x11_set_highlighted(XfwWindow *window, XfwSeat *seat, gboolean is_highlighted, GError **error);
 static gboolean xfw_window_x11_is_on_workspace(XfwWindow *window, XfwWorkspace *workspace);
 static gboolean xfw_window_x11_is_in_viewport(XfwWindow *window, XfwWorkspace *workspace);
 
@@ -249,7 +249,7 @@ static void
 xfw_window_x11_finalize(GObject *obj) {
     XfwWindowX11 *window = XFW_WINDOW_X11(obj);
 
-    xfw_window_x11_set_highlighted(XFW_WINDOW(window), FALSE, NULL);
+    xfw_window_x11_set_highlighted(XFW_WINDOW(window), NULL, FALSE, NULL);
     g_signal_handlers_disconnect_by_data(window->priv->wnck_window, window);
     g_signal_handlers_disconnect_by_data(window->priv->app, window);
     g_signal_handlers_disconnect_by_data(_xfw_window_get_screen(XFW_WINDOW(window)), window);
@@ -649,7 +649,7 @@ draw_highlight(XfwWindowX11Private *priv, Display *dpy, const GdkRectangle *rect
 }
 
 static gboolean
-xfw_window_x11_set_highlighted(XfwWindow *window, gboolean is_highlighted, GError **error) {
+xfw_window_x11_set_highlighted(XfwWindow *window, XfwSeat *seat, gboolean is_highlighted, GError **error) {
     XfwWindowX11Private *priv = XFW_WINDOW_X11(window)->priv;
     GdkDisplay *display = gdk_display_get_default();
     Display *dpy = gdk_x11_display_get_xdisplay(display);
@@ -759,7 +759,7 @@ geometry_changed(WnckWindow *wnck_window, XfwWindowX11 *window) {
                              &window->priv->geometry.x, &window->priv->geometry.y,
                              &window->priv->geometry.width, &window->priv->geometry.height);
     if (window->priv->highlight_window != None) {
-        xfw_window_x11_set_highlighted(XFW_WINDOW(window), TRUE, NULL);
+        xfw_window_x11_set_highlighted(XFW_WINDOW(window), NULL, TRUE, NULL);
     }
     g_signal_emit_by_name(window, "geometry-changed");
 

@@ -78,7 +78,7 @@ struct _XfwWindowClass {
     gboolean (*set_shaded)(XfwWindow *window, gboolean is_shaded, GError **error);
     gboolean (*set_above)(XfwWindow *window, gboolean is_above, GError **error);
     gboolean (*set_below)(XfwWindow *window, gboolean is_below, GError **error);
-    gboolean (*set_highlighted)(XfwWindow *window, gboolean is_highlighted, GError **error);
+    gboolean (*set_highlighted)(XfwWindow *window, XfwSeat *seat, gboolean is_highlighted, GError **error);
 
     gboolean (*is_on_workspace)(XfwWindow *window, XfwWorkspace *workspace);
     gboolean (*is_in_viewport)(XfwWindow *window, XfwWorkspace *workspace);
