@@ -15,6 +15,7 @@ if get_option('gtk-doc')
   libxfce4windowing_doc_private_headers = [
     'libxfce4windowing-private.h',
     'libxfce4windowing-visibility.h',
+    'window-icon-utils.h',
     'xfw-application-private.h',
     'xfw-application-wayland.h',
     'xfw-application-x11.h',
@@ -32,6 +33,7 @@ if get_option('gtk-doc')
     'xfw-window-private.h',
     'xfw-window-wayland.h',
     'xfw-window-x11.h',
+    'xfw-wl-raster-icon.h',
     'xfw-wnck-icon.h',
     'xfw-workspace-dummy.h',
     'xfw-workspace-group-dummy.h',
